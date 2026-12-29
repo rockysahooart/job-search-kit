@@ -20,19 +20,17 @@ It works with any agent that can run commands on your computer. Filling in forms
 https://github.com/rockysahooart/job-search-kit
 ```
 
-**2. The prompt for Claude**
+**2. The prompt**
 
-Open Claude Code, in the terminal or in the Claude desktop app, and paste this:
+Paste this into your AI agent. Any agent works if it can run commands on your computer:
 
 ```
 Set up my job search with this kit: https://github.com/rockysahooart/job-search-kit
 
-Download it, read SKILL.md, and do the setup steps with me one at a time. Ask before you install anything.
+Download it, read AGENTS.md, and do the setup steps with me one at a time. Ask before you install anything.
 ```
 
-Claude does the rest and asks you questions along the way. Have your current resume ready and allow about 20 minutes. When it's done, your dashboard is at http://localhost:4311.
-
-Using a different agent? Paste the same prompt into any agent that can run commands on your computer.
+Your agent does the rest and asks you questions along the way. Have your current resume ready and allow about 20 minutes. When it's done, your dashboard is at http://localhost:4311.
 
 <details>
 <summary>What the setup does, and what your computer needs</summary>
@@ -172,7 +170,7 @@ flowchart TD
 | File | Its job |
 |---|---|
 | `SKILL.md` | Tells an agent when to use the kit, and how to download and set it up |
-| `AGENTS.md` | Points agents that don't use skills to the same steps |
+| `AGENTS.md` | The starting point for any agent. It leads to the same steps |
 | `app/AGENTS.md` | The everyday instructions, copied into your workspace |
 | `app/docs/` | One guide for each kind of task |
 
@@ -273,8 +271,8 @@ The scripts use Python's standard library, so there are no Python packages to in
 
 ```
 job-search-kit/
-├── SKILL.md              install steps for the agent
-├── AGENTS.md             the same entry point for other agents
+├── AGENTS.md             where any agent starts
+├── SKILL.md              the setup steps
 ├── README.md
 ├── docs/images/          screenshots for this page
 └── app/                  copied to ~/job-search during setup
@@ -321,7 +319,7 @@ These last rules are instructions your agent follows. How strictly it does depen
 
 ## Limits
 
-- **Testing.** Setup, the dashboard and the commands have been tested on a Mac with made-up data. Linux should work but hasn't been tested. Windows needs WSL.
+- **Testing.** Setup, the dashboard and the commands have been tested on a Mac with made-up data. The instructions are written for any agent, but haven't been tried with each one. Linux should work but hasn't been tested. Windows needs WSL.
 - **LinkedIn** restricts automated tools and can limit accounts that use them. This part is optional.
 - **Some sites** block automated browsers. Those jobs become leads.
 - **Schedules** run only while your computer is awake.
