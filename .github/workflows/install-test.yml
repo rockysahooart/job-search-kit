@@ -36,9 +36,9 @@ jobs:
           Get-Service *postgres* | Format-Table Name, Status
           Test-Path "C:\Program Files\PostgreSQL\16\bin\initdb.exe"
         continue-on-error: true
-      - name: PostgreSQL (Mac)
+      - name: Postgres.app (Mac; Homebrew would build PostgreSQL from source on this machine)
         if: runner.os == 'macOS'
-        run: brew list postgresql@16 >/dev/null 2>&1 || brew install --quiet postgresql@16
+        run: brew install --quiet --cask postgres-app && ls /Applications/Postgres.app/Contents/Versions
       - name: PostgreSQL and the PDF reader (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql poppler-utils cron
