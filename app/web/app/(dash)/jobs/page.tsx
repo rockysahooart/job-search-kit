@@ -32,6 +32,7 @@ type Posting = {
   feed_code: string | null;
   blocked: boolean;
   route: string;
+  is_lead: boolean;
 };
 type LastRun = {
   started_at: Date;
@@ -171,6 +172,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
                p.feed_code,
                case when p.account_needed then 'account' when p.account_needed is false then 'no_account'
                     else career.apply_route(p.url, p.feed_code) end as route,
+               p.lead_note is not null as is_lead,
                -- A known blocker to filling the form automatically, recorded on the queue or the application.
                (exists (select 1 from career.application_queue q
                          where q.job_posting_id = p.id
@@ -234,7 +236,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const val = (r: R, f: Facet): string => r[f];
   const basic = (r: R) =>
     (!q || `${r.p.title} ${r.p.company} ${r.p.location ?? ""}`.toLowerCase().includes(q.toLowerCase())) &&
-    (!on.no_account || r.account === "no") &&
+    (!on.no_account || (r.account === "no" && !r.p.is_lead)) &&
     (!on.remote || r.remote) &&
     (!on.home || r.home) &&
     (!on.hide_applied || !r.p.applied_to_company) &&

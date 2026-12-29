@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gmail -> Supabase sync. READ-ONLY with respect to Gmail.
+"""Gmail -> database sync. READ-ONLY with respect to Gmail.
 
 Only the agent can reach Gmail, through whatever Gmail tool it has, so a sync is
 a three-step loop that the agent runs (see docs/gmail-sync.md):

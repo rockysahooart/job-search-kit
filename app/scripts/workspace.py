@@ -77,7 +77,7 @@ def start_web():
     PID.parent.mkdir(parents=True, exist_ok=True)
     log = open(LOGS / "web.log", "a")
     p = subprocess.Popen([node, "node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", str(PORT)],
-                         cwd=ROOT / "web", stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True)
+                         cwd=ROOT / "web", env=dict(os.environ, NEXT_TELEMETRY_DISABLED="1"), stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True)
     PID.write_text(str(p.pid))
     for _ in range(40):
         time.sleep(0.5)
