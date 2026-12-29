@@ -125,7 +125,7 @@ python3 tests/test_security.py
 
 Open http://localhost:4311 for them. Say that it is theirs, that it runs only on this computer, and that jobs are on their way.
 
-### Step 3 of 4: Approve what gets sent
+### Step 3 of 4: Approve the basics
 
 **The resume.** Make the first one with `docs/resumes.md`, show them the PDF and change it until they approve it. Nothing goes out before that.
 
@@ -133,7 +133,7 @@ Open http://localhost:4311 for them. Say that it is theirs, that it runs only on
 
 **Who presses submit.** Ask: "Should I stop before submit so you can check each application, or submit the ones that need no account myself? I suggest stopping, at least for the first few." Set `apply_mode` to `review` or `submit`. If they are unsure, keep `review`.
 
-### Step 4 of 4: Apply to your first job
+### Step 4 of 4: Apply together
 
 **Connect the browser.** They connect a browser to you and do any signing in themselves. In Claude Code, that is the Claude in Chrome extension. For other agents, see "Setup for six popular agents" in `README.md`. If you can't attach files in the browser, ask them to attach the resume.
 

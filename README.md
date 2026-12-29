@@ -56,12 +56,11 @@ step at a time. Never ask me for a password.
 ```
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart TD
-  one["<b>1. Paste the prompt</b><br/>Your agent gets your computer ready"]
-  two["<b>2. Share your resume</b><br/>It asks what you want and starts finding jobs"]
-  three["<b>3. Approve what gets sent</b><br/>Check your resume and standard answers"]
-  four["<b>4. Apply to your first job</b><br/>You do it together, and you check it first"]
+  one["<b>1. Paste the prompt</b><br/>Your agent gets<br/>your computer ready"]
+  two["<b>2. Share your resume</b><br/>Say what you want,<br/>and it finds jobs"]
+  three["<b>3. Approve the basics</b><br/>Check your resume<br/>and your answers"]
+  four["<b>4. Apply together</b><br/>It fills in the form,<br/>and you check it"]
   one --> two --> three --> four
 ```
 
@@ -105,8 +104,8 @@ I've only used the kit with Claude Code. The other five rows come from each prod
 |:---|:---|:---|
 | **1. Paste the prompt** | Explains what is stored, downloads the kit and checks what your computer needs | Say yes to each install |
 | **2. Share your resume** | Reads it, asks only what's missing, builds your dashboard and starts finding jobs | Answer a few questions |
-| **3. Approve what gets sent** | Makes a one-page resume and drafts answers to common questions | Change or approve them, and choose who presses submit |
-| **4. Apply to your first job** | Shows your best three matches and fills in the form | Pick one, check it and submit |
+| **3. Approve the basics** | Makes a one-page resume and drafts answers to common questions | Change or approve them, and choose who presses submit |
+| **4. Apply together** | Shows your best three matches and fills in the form | Pick one, check it and submit |
 
 After that, you can add Gmail tracking, LinkedIn leads and scheduled updates, or skip them. You can stop at any point and ask your agent to continue later.
 
