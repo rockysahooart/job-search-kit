@@ -85,7 +85,26 @@ Copy-Item "<this folder>\app\*" "$HOME\job-search" -Recurse -Force
 Set-Location "$HOME\job-search"
 ```
 
-**Check the computer and your own access.** `python3 scripts/setup.py check` tests whether you can write to the folder, use localhost and reach the internet, then lists missing programs. If something says BLOCKED, your sandbox is stopping you: ask the person to allow it, and name the setting in the app they are using. The kit needs Python 3.9+, PostgreSQL 14+, Node.js 20+, and Chrome, Chromium or Edge. Name everything missing in one message, say what each is for, and ask once before installing.
+**Check the computer and your own access.** `python3 scripts/setup.py check` tests whether you can write to the folder, use localhost and reach the internet, then lists missing programs. If something says BLOCKED, your sandbox is stopping you: ask the person to allow it, and name the setting in the app they are using. **Don't install missing programs yet.** The resume comes first.
+
+### Step 2 of 4: Share your resume
+
+**Ask for their current resume, and wait for it.** This is required. Don't install a program, create the database or build the dashboard until you have it. The setup script refuses to go on without one.
+
+They can attach a file or paste the text. Save pasted text word for word in a `.txt` file. Then store it, which keeps a private copy in the workspace:
+
+```bash
+python3 scripts/setup.py resume "<file>"
+```
+
+- **No resume yet?** Stop here. Offer to help them write one from what they tell you, and use it only after they say it's accurate.
+- **Never** make up a resume, use the example person, or work around this check.
+
+- **Python missing?** Ask for the resume anyway. Install Python after you have it, then run the command above.
+
+**Read the resume before you ask anything else.**
+
+**Install what's missing.** The kit needs Python 3.9+, PostgreSQL 14+, Node.js 20+, and Chrome, Chromium or Edge. Name everything missing in one message, say what each is for, and ask once before installing.
 
 | | Mac (Homebrew) | Windows (winget) | Linux (Debian or Ubuntu) |
 |---|---|---|---|
@@ -102,10 +121,6 @@ winget install PostgreSQL.PostgreSQL.16 --source winget --override "--mode unatt
 ```
 
 Open a new terminal after installing on Windows, so it can find the new programs.
-
-### Step 2 of 4: Share your resume
-
-**Ask for their current resume** as a file or pasted text. Read it first.
 
 **Then ask only what it doesn't answer:**
 
@@ -156,6 +171,8 @@ Open http://localhost:4311 for them. Say that it is theirs, that it runs only on
 **Do the first one together.** Follow `docs/applications.md`. Say what you are filling in, stop before submit whatever the mode, and let them check it. Then show it on the dashboard.
 
 **Tell them setup is done,** and give them three things to say next: "Apply to today's jobs", "What do I need to finish myself?" and "Make a resume for this job".
+
+**If they are following the walkthrough page** (https://rockysahooart.github.io/job-search-kit/setup/), say when each step is finished, so they can go to the next one. The page also collects their feedback. They write it themselves, so don't fill it in, summarize their setup for it or send anything.
 
 ### Afterwards, if they want
 

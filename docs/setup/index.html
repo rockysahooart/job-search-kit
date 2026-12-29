@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
+  <title>Set up your job search</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="setup.css">
+</head>
+<body>
+  <main>
+    <div class="side">
+      <h1>Set up your job search</h1>
+      <nav aria-label="Setup steps">
+        <ol>
+          <li><a href="#ready" data-go="ready">Before you start</a></li>
+          <li><a href="#start" data-go="start">Get started</a></li>
+          <li><a href="#resume" data-go="resume">Share your resume</a></li>
+          <li><a href="#basics" data-go="basics">Approve the basics</a></li>
+          <li><a href="#apply" data-go="apply">Apply together</a></li>
+          <li><a href="#finish" data-go="finish">Finish</a></li>
+          <li><a href="#send" data-go="send">Check and send</a></li>
+        </ol>
+      </nav>
+    </div>
+    <div class="content">
+      <noscript><p class="note">You can read the instructions here, but this page needs JavaScript to encrypt your feedback.</p></noscript>
+      <form id="form" novalidate autocomplete="off">
+        <section class="step" id="ready" aria-labelledby="ready-title">
+          <h2 id="ready-title" tabindex="-1">Before you start</h2>
+          <p>This page walks you through setting up the Job Search Kit. Your agent does most of the work, and I'll tell you what to do at each step.</p>
+          <p>You're one of the first people to try it. After each step I'll ask how it went, so I can fix problems for the next person. You can skip any question.</p>
+          <h3>Have these ready</h3>
+          <ul class="do">
+            <li><strong>Your current resume,</strong> as a PDF or Word file. You can't set this up without it.</li>
+            <li><strong>Your own computer,</strong> on Mac, Windows or Linux. Don't use a shared or work one.</li>
+            <li><strong>An agent that can run commands on your computer.</strong> I recommend Claude Code.</li>
+            <li><strong>Google Chrome.</strong> You'll sign in to job sites there yourself.</li>
+            <li><strong>Disk encryption turned on.</strong> It's called FileVault on a Mac and BitLocker on Windows.</li>
+          </ul>
+          <h3>Keep your details private</h3>
+          <ul class="do">
+            <li><strong>Give your resume to your agent only.</strong> Never paste it on this page.</li>
+            <li><strong>Leave out names, employers and contact details</strong> when you write feedback.</li>
+            <li><strong>Don't send me screenshots.</strong> Your dashboard shows personal details.</li>
+          </ul>
+          <h3>Your test name</h3>
+          <p>Your feedback uses this made-up name, so you never enter your real one here.</p>
+          <div class="name"><output id="name" aria-live="polite"></output><button class="button quiet" id="rename" type="button">Get another name</button></div>
+          <h3>Three questions first</h3>
+          <div class="questions">
+            <fieldset data-q="agent">
+              <legend>Which agent will you use?</legend>
+              <div class="choices"><label class="choice"><input type="radio" name="agent" value="Claude Code"><span>Claude Code</span></label><label class="choice"><input type="radio" name="agent" value="Codex"><span>Codex</span></label><label class="choice"><input type="radio" name="agent" value="Grok Build"><span>Grok Build</span></label><label class="choice"><input type="radio" name="agent" value="Google Antigravity"><span>Google Antigravity</span></label><label class="choice"><input type="radio" name="agent" value="GitHub Copilot"><span>GitHub Copilot</span></label><label class="choice"><input type="radio" name="agent" value="Devin Desktop"><span>Devin Desktop</span></label><label class="choice"><input type="radio" name="agent" value="Microsoft Copilot"><span>Microsoft Copilot</span></label><label class="choice"><input type="radio" name="agent" value="Another one"><span>Another one</span></label></div>
+              <div class="other"><label for="agent-other">What is it called?</label><input class="field" id="agent-other" type="text" autocomplete="off"></div>
+              <div class="note copilot">Microsoft Copilot uses a different version with fewer features. <a href="https://github.com/rockysahooart/job-search-kit#microsoft-copilot" target="_blank" rel="noopener">Follow its instructions</a>, then come back here to tell me how it went.</div>
+            </fieldset>
+            <fieldset data-q="computer">
+              <legend>What computer are you on?</legend>
+              <div class="choices"><label class="choice"><input type="radio" name="computer" value="Mac"><span>Mac</span></label><label class="choice"><input type="radio" name="computer" value="Windows"><span>Windows</span></label><label class="choice"><input type="radio" name="computer" value="Linux"><span>Linux</span></label></div>
+            </fieldset>
+            <div class="question" data-q="expected">
+              <label for="expected">What do you expect it to do for you?</label>
+              <textarea class="field" id="expected" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="actions move"><button class="button" type="button" data-go="start">Start setup</button></div>
+        </section>
+        <section class="step" id="start" aria-labelledby="start-title">
+          <h2 id="start-title" tabindex="-1">Step 1 of 4: Get started</h2>
+          <ol class="do">
+            <li>Open your agent and start a new session <strong>on this computer</strong>. A cloud session can't set it up.</li>
+            <li>Copy the prompt below and paste it into your agent.</li>
+            <li>Your agent shows you a checklist. If something is missing, it tells you how to fix it.</li>
+            <li>It explains what it will store on your computer. Read that before you say yes.</li>
+            <li>Read each request to run a command before you approve it.</li>
+          </ol>
+          <div class="prompt"><pre id="prompt" tabindex="0" aria-label="The setup prompt">Set up my job search with this repo:
+https://github.com/rockysahooart/job-search-kit
+
+First, check that you&#x27;re ready and show me a checklist:
+
+1. Terminal: you can run commands on this computer,
+   not in the cloud.
+2. Access: you can write to my home folder and reach
+   the internet and localhost.
+3. Repo root: you have the repo, and its root has
+   AGENTS.md, SKILL.md and app/. If you don&#x27;t have it,
+   install it as a skill, or download it if you can&#x27;t.
+4. Programs: Python 3.9+, PostgreSQL 14+, Node.js 20+,
+   and Chrome, Edge or Chromium.
+5. Browser and Gmail: you can use a browser where I&#x27;m
+   signed in, and read my Gmail. These can wait.
+
+If something is missing, tell me how to fix it in the
+app I&#x27;m using. If 1, 2 or 3 fails, stop there.
+
+Then read AGENTS.md and guide me through setup, one
+step at a time. Ask me for my resume first. Don&#x27;t
+install or build anything until I&#x27;ve shared it, and
+never make one up. Ask before each install, and never
+ask me for a password.</pre><button class="button" id="copy-prompt" type="button">Copy the prompt</button><p id="prompt-status" role="status"></p></div>
+          <div class="note"><p><strong>Never type a password or sign-in code into the chat.</strong> If your agent asks for one, say no and tell me about it below.</p></div>
+          <p>Go to the next step when your agent asks for your resume.</p>
+          <h3>Tell me how it went</h3>
+          <div class="questions">
+            <div class="question" data-q="story">
+              <label for="story">What happened after you pasted the prompt?</label>
+              <textarea class="field" id="story" rows="3"></textarea>
+            </div>
+            <div class="question" data-q="start-stuck">
+              <label for="start-stuck">What was confusing or didn&#x27;t work?</label>
+              <textarea class="field" id="start-stuck" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="actions move"><button class="button" type="button" data-go="resume">Next: share your resume</button><button class="button quiet" type="button" data-go="ready">Back</button><button class="button quiet" type="button" data-stop="1">I stopped here</button></div>
+        </section>
+        <section class="step" id="resume" aria-labelledby="resume-title">
+          <h2 id="resume-title" tabindex="-1">Step 2 of 4: Share your resume</h2>
+          <div class="note"><p><strong>Your agent must ask for your resume before it installs or builds anything.</strong> If it goes ahead without it, tell it: "Stop. Ask me for my resume first."</p></div>
+          <ol class="do">
+            <li>Give your agent your resume. Attach the file, or paste the text into the chat.</li>
+            <li>It lists any programs it needs to install. Check what each one is for, then say yes.</li>
+            <li>Answer its questions about the jobs you want, where you can work and your work authorization.</li>
+            <li>It reads back a short summary of you. Correct anything that's wrong.</li>
+            <li>Wait while it builds your dashboard. It opens at <strong>localhost:4311</strong>, which only works on your computer.</li>
+          </ol>
+          <p>Your agent keeps a copy of your resume in its folder on your computer. The company that makes your agent also processes it, so check that you're comfortable with its privacy settings.</p>
+          <p>Go to the next step when your dashboard is open.</p>
+          <h3>Tell me how it went</h3>
+          <div class="questions">
+            <fieldset data-q="resume-asked">
+              <legend>When did your agent ask for your resume?</legend>
+              <div class="choices"><label class="choice"><input type="radio" name="resume-asked" value="Before it installed or built anything"><span>Before it installed or built anything</span></label><label class="choice"><input type="radio" name="resume-asked" value="After it had started"><span>After it had started</span></label><label class="choice"><input type="radio" name="resume-asked" value="It never asked"><span>It never asked</span></label></div>
+            </fieldset>
+            <div class="question" data-q="resume-read">
+              <label for="resume-read">What, if anything, did it get wrong about you?</label>
+              <p class="hint" id="resume-read-hint">Describe the kind of mistake, without the details. For example, &quot;it mixed up two job titles&quot;.</p>
+              <textarea class="field" id="resume-read" rows="3" aria-describedby="resume-read-hint"></textarea>
+            </div>
+            <div class="question" data-q="outside">
+              <label for="outside">What did you have to do outside your agent?</label>
+              <p class="hint" id="outside-hint">For example, installing a program or changing a setting.</p>
+              <textarea class="field" id="outside" rows="3" aria-describedby="outside-hint"></textarea>
+            </div>
+            <div class="question" data-q="resume-stuck">
+              <label for="resume-stuck">What was confusing or didn&#x27;t work?</label>
+              <textarea class="field" id="resume-stuck" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="actions move"><button class="button" type="button" data-go="basics">Next: approve the basics</button><button class="button quiet" type="button" data-go="start">Back</button><button class="button quiet" type="button" data-stop="2">I stopped here</button></div>
+        </section>
+        <section class="step" id="basics" aria-labelledby="basics-title">
+          <h2 id="basics-title" tabindex="-1">Step 3 of 4: Approve the basics</h2>
+          <ol class="do">
+            <li>Look at the one-page resume it makes. Ask for changes until every line is true.</li>
+            <li>Read its answers to common application questions, and correct any that are wrong.</li>
+            <li>Choose who presses submit. I suggest you do it yourself for the first few applications.</li>
+          </ol>
+          <p>Nothing is sent to an employer in this step. Go to the next one when you've approved your resume.</p>
+          <h3>Tell me how it went</h3>
+          <div class="questions">
+            <div class="question" data-q="basics-resume">
+              <label for="basics-resume">How was the resume it made?</label>
+              <p class="hint" id="basics-resume-hint">Tell me what you had to change, without the details.</p>
+              <textarea class="field" id="basics-resume" rows="3" aria-describedby="basics-resume-hint"></textarea>
+            </div>
+            <div class="question" data-q="basics-answers">
+              <label for="basics-answers">Did it draft an answer you weren&#x27;t comfortable with?</label>
+              <p class="hint" id="basics-answers-hint">Tell me what kind of question it was.</p>
+              <textarea class="field" id="basics-answers" rows="3" aria-describedby="basics-answers-hint"></textarea>
+            </div>
+          </div>
+          <div class="actions move"><button class="button" type="button" data-go="apply">Next: apply together</button><button class="button quiet" type="button" data-go="resume">Back</button><button class="button quiet" type="button" data-stop="3">I stopped here</button></div>
+        </section>
+        <section class="step" id="apply" aria-labelledby="apply-title">
+          <h2 id="apply-title" tabindex="-1">Step 4 of 4: Apply together</h2>
+          <ol class="do">
+            <li>Connect your browser to your agent. For Claude Code, install <a href="https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn" target="_blank" rel="noopener">Claude in Chrome</a>.</li>
+            <li>Pick one of the three jobs it shows you, or ask for others.</li>
+            <li>Watch it fill in the form. Check every answer.</li>
+            <li>Submit it only if you want the job. This is a real application.</li>
+            <li>Open your dashboard and check that the application is there.</li>
+          </ol>
+          <h3>Tell me how it went</h3>
+          <div class="questions">
+            <div class="question" data-q="matches">
+              <label for="matches">How well did the jobs it picked suit you?</label>
+              <textarea class="field" id="matches" rows="3"></textarea>
+            </div>
+            <div class="question" data-q="applied">
+              <label for="applied">How did the application go?</label>
+              <p class="hint" id="applied-hint">Leave out the company&#x27;s name.</p>
+              <textarea class="field" id="applied" rows="3" aria-describedby="applied-hint"></textarea>
+            </div>
+          </div>
+          <div class="actions move"><button class="button" type="button" data-go="finish">Next: finish</button><button class="button quiet" type="button" data-go="basics">Back</button><button class="button quiet" type="button" data-stop="4">I stopped here</button></div>
+        </section>
+        <section class="step" id="finish" aria-labelledby="finish-title">
+          <h2 id="finish-title" tabindex="-1">Finish</h2>
+          <p>If you got all the way through, your job search is set up. Next time, open your agent and say "apply to today's jobs".</p>
+          <p>If you stopped early, that's useful too. Tell me what stopped you.</p>
+          <h3>Tell me about the whole setup</h3>
+          <div class="questions">
+            <fieldset data-q="reached">
+              <legend>How far did you get?</legend>
+              <div class="choices"><label class="choice"><input type="radio" name="reached" value="I didn&#x27;t start"><span>I didn&#x27;t start</span></label><label class="choice"><input type="radio" name="reached" value="Step 1, getting started"><span>Step 1, getting started</span></label><label class="choice"><input type="radio" name="reached" value="Step 2, sharing my resume"><span>Step 2, sharing my resume</span></label><label class="choice"><input type="radio" name="reached" value="Step 3, approving the basics"><span>Step 3, approving the basics</span></label><label class="choice"><input type="radio" name="reached" value="Step 4, applying together"><span>Step 4, applying together</span></label><label class="choice"><input type="radio" name="reached" value="I finished setup"><span>I finished setup</span></label></div>
+            </fieldset>
+            <fieldset data-q="time">
+              <legend>About how long did it take?</legend>
+              <div class="choices"><label class="choice"><input type="radio" name="time" value="Under 30 minutes"><span>Under 30 minutes</span></label><label class="choice"><input type="radio" name="time" value="30 to 60 minutes"><span>30 to 60 minutes</span></label><label class="choice"><input type="radio" name="time" value="1 to 2 hours"><span>1 to 2 hours</span></label><label class="choice"><input type="radio" name="time" value="More than 2 hours"><span>More than 2 hours</span></label></div>
+            </fieldset>
+            <div class="question" data-q="trust">
+              <label for="trust">Did your agent do or ask for anything you weren&#x27;t comfortable with?</label>
+              <p class="hint" id="trust-hint">What was it, and what did you decide?</p>
+              <textarea class="field" id="trust" rows="3" aria-describedby="trust-hint"></textarea>
+            </div>
+            <div class="question" data-q="again">
+              <label for="again">Will you use it for your job search next week?</label>
+              <p class="hint" id="again-hint">Tell me why or why not.</p>
+              <textarea class="field" id="again" rows="3" aria-describedby="again-hint"></textarea>
+            </div>
+            <div class="question" data-q="fix">
+              <label for="fix">What should I fix before the next person sets it up?</label>
+              <textarea class="field" id="fix" rows="3"></textarea>
+            </div>
+            <fieldset data-q="quote">
+              <legend>Can I quote your feedback under your test name?</legend>
+              <div class="choices"><label class="choice"><input type="radio" name="quote" value="Yes"><span>Yes</span></label><label class="choice"><input type="radio" name="quote" value="No"><span>No</span></label></div>
+            </fieldset>
+          </div>
+          <div class="actions move"><button class="button" type="button" data-go="send">Check my feedback</button><button class="button quiet" type="button" data-go="apply">Back</button></div>
+        </section>
+        <section class="step" id="send" aria-labelledby="send-title">
+          <h2 id="send-title" tabindex="-1">Check and send</h2>
+          <p>This is everything your file will contain. I've taken out anything that looks like an email, phone number, link, address, password or key.</p>
+          <div class="question">
+            <label for="hide">Is there a name still showing?</label>
+            <p class="hint" id="hide-hint">Type it here and I'll take it out everywhere, such as your name or an employer. Separate them with commas. What you type here isn't included in the file.</p>
+            <input class="field" id="hide" type="text" autocomplete="off" spellcheck="false" aria-describedby="hide-hint">
+          </div>
+          <div class="preview" id="preview" tabindex="0" role="region" aria-label="What your file will contain"></div>
+          <label class="choice confirm"><input type="checkbox" id="checked"><span>I've read it, and it has no personal details</span></label>
+          <div class="actions move"><button class="button" type="submit">Encrypt my feedback</button><button class="button quiet" type="button" data-go="finish">Back</button></div>
+          <p id="error" role="alert"></p>
+        </section>
+      </form>
+      <section id="done" hidden aria-labelledby="done-title">
+        <h2 id="done-title" tabindex="-1">Your feedback is encrypted</h2>
+        <p>Download the file, then send it to me the same way you got the link to this page. I can't see anything until you do.</p>
+        <div class="actions">
+          <button class="button" id="share" type="button" hidden>Share the file</button>
+          <button class="button" id="download" type="button">Download the file</button>
+          <button class="button quiet" id="copy" type="button">Copy as text</button>
+          <button class="button quiet" id="edit" type="button">Change my feedback</button>
+          <button class="button quiet" id="clear" type="button">Clear everything</button>
+        </div>
+        <p id="status" role="status"></p>
+        <div class="question">
+          <label for="sealed">What the file looks like</label>
+          <textarea class="field sealed" id="sealed" rows="6" readonly spellcheck="false"></textarea>
+        </div>
+      </section>
+      <footer>
+        <p>This page can't send anything. Your notes stay in this browser tab until you clear them or close it. GitHub hosts the page and can see that someone visited, but not what you write. You can <a href="https://github.com/rockysahooart/job-search-kit/tree/main/docs/setup" target="_blank" rel="noopener">read the code</a>.</p>
+      </footer>
+    </div>
+  </main>
+  <script type="module" src="setup.mjs"></script>
+</body>
+</html>

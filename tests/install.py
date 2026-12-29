@@ -67,6 +67,21 @@ def _():
     return run("scripts/setup.py", "check").replace("\n", "; ")
 
 
+@step("nothing is built without a resume")
+def _():
+    need("NOT SHARED YET" in run("scripts/setup.py", "check", ok=False), "check should say the resume is missing")
+    for args in (["local", "--port", "54399"], ["web"], ["cloud", "--ref", "x", "--host", "x"]):
+        need("STOP: there is no resume" in run("scripts/setup.py", *args, ok=False), f"{args[0]} went ahead without a resume")
+    cv = W / "Zoë résumé.txt"
+    cv.write_text("too short", encoding="utf-8")
+    need("too short" in run("scripts/setup.py", "resume", str(cv), ok=False), "an empty resume was accepted")
+    cv.write_text(f"{NAME}\n" + f"{TEXT}\n" * 12, encoding="utf-8")
+    run("scripts/setup.py", "resume", str(cv))
+    need("example person" in run("scripts/setup.py", "local", "--port", "54399", ok=False), "the example profile was accepted")
+    need(not (W / ".env").exists() and not (W / "data" / "postgres").exists() and not (W / "web" / "node_modules").exists(), "something was built")
+    need("Resume      saved" in run("scripts/setup.py", "check"), "the resume was not found")
+
+
 @step("a private database is created")
 def _():
     for f, change in (("settings", {"name": NAME}), ("profile", None)):

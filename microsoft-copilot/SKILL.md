@@ -22,9 +22,9 @@ If you can't save files, give the user the text or table to save.
 
 Ask one question at a time. Say where they are, for example "Step 2 of 4". Recommend a default, so they can just say yes.
 
-**1. Get started.** Say what will be stored and where, and that Copilot will be able to read it. Get a yes before going on. Create the `Job Search` folder with `Tracker.xlsx`, `Profile.docx` and a `Resumes` folder.
+**1. Get started.** Say what will be stored and where, and that Copilot will be able to read it. Get a yes before going on.
 
-**2. Share your resume.** Read it first. Then ask only for what it doesn't say: the job titles and places they want, whether remote is fine, the most years a posting may ask for, work authorization, start date and salary answer. Save the answers in `Profile.docx`.
+**2. Share your resume.** This is required, so wait for it. Don't create any files without it, and never make one up. Read it first. Then ask only for what it doesn't say: the job titles and places they want, whether remote is fine, the most years a posting may ask for, work authorization, start date and salary answer. Then create the `Job Search` folder with `Tracker.xlsx`, `Profile.docx` and a `Resumes` folder, and save the answers in `Profile.docx`.
 
 **3. Approve the basics.** Make a one-page resume and draft answers to common questions. Change them until the user approves. Nothing goes out before that.
 

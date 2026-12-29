@@ -2,6 +2,7 @@
 """Set up the workspace. Safe to run again: it keeps what already exists.
 
   python3 scripts/setup.py check      # what is installed, what is missing
+  python3 scripts/setup.py resume FILE   # required first: the user's own resume
   python3 scripts/setup.py local      # a private database on this computer, then the tables
   python3 scripts/setup.py web        # install and build the dashboard
   python3 scripts/setup.py password   # the USER runs this in their own terminal
@@ -18,6 +19,8 @@ from cwlib import ROOT, upsert_env
 
 ENV, WEB_ENV = ROOT / ".env", ROOT / "web" / ".env.local"
 PGDATA = ROOT / "data" / "postgres"
+ORIGINAL = ROOT / "data" / "private" / "resume"
+RESUME_TYPES = {".pdf", ".docx", ".doc", ".odt", ".rtf", ".txt", ".md"}
 TMPL = ROOT / "supabase" / "bootstrap.sql.tmpl"
 ROLES = {"career_owner": "CAREER_OWNER_PASSWORD", "career_app": "CAREER_APP_PASSWORD",
          "career_reader": "CAREER_READER_PASSWORD"}
@@ -105,6 +108,49 @@ def access():
     return found
 
 
+def original_resume():
+    """The resume the user gave, kept privately. Nothing is built without it."""
+    found = sorted(p for p in ORIGINAL.glob("*") if p.is_file() and p.stat().st_size) if ORIGINAL.is_dir() else []
+    return found[0] if found else None
+
+
+def resume(a):
+    src = Path(a.file).expanduser()
+    if not src.is_file():
+        sys.exit(f"There is no file at {src}. Ask the user for their current resume.")
+    if src.suffix.lower() not in RESUME_TYPES:
+        sys.exit("Use one of these file types: " + ", ".join(sorted(RESUME_TYPES)))
+    data = src.read_bytes()
+    if len(data.strip()) < 300 or (src.suffix.lower() == ".pdf" and b"%PDF-" not in data[:1024]):
+        sys.exit("That file is empty, too short or damaged. Ask the user for their full resume.")
+    folder_ok()
+    ORIGINAL.mkdir(parents=True, exist_ok=True)
+    keep = ORIGINAL / ("resume" + src.suffix.lower())
+    for old in ORIGINAL.glob("*"):
+        if old.is_file() and old.resolve() != src.resolve():
+            old.unlink()
+    if keep.resolve() != src.resolve():
+        keep.write_bytes(data)
+    if not WINDOWS:
+        ORIGINAL.chmod(0o700)
+        keep.chmod(0o600)
+    print("Resume saved privately in this workspace. Next: read it, then write config/profile.json and config/settings.json from it.")
+
+
+def need_resume():
+    """Stops the setup until the user has shared their resume. An existing workspace carries on."""
+    if read_env().get("CAREER_DB_HOST"):
+        return
+    if not original_resume():
+        sys.exit("STOP: there is no resume yet, so nothing was built.\n"
+                 "Ask the user for their current resume, then run: python3 scripts/setup.py resume FILE\n"
+                 "If they pasted it, save their exact words to a .txt file first. Never write one for them.")
+    mine, example = ROOT / "config" / "profile.json", ROOT / "config" / "profile.example.json"
+    if not mine.exists() or mine.read_bytes().strip() == example.read_bytes().strip():
+        sys.exit("STOP: config/profile.json is missing or still has the example person in it, so nothing was built.\n"
+                 "Fill it in from the user's own resume, then run this again.")
+
+
 def check(_=None):
     folder_ok()
     can = access()
@@ -118,6 +164,7 @@ def check(_=None):
     print(f"Python      {platform.python_version()}")
     print(f"PostgreSQL  {pg or 'MISSING (' + get_pg + ')'}")
     print(f"Node.js     {node or 'MISSING or older than 20 (' + get_node + ')'}")
+    print(f"Resume      {'saved' if original_resume() else 'NOT SHARED YET: ask the user for it before you install or build anything'}")
     print(f"Database    {'created' if (PGDATA / 'PG_VERSION').exists() else 'not created yet'}")
     print(f"Settings    {'found' if cwlib.SETTINGS.exists() else 'config/settings.json not written yet'}")
     print(f"Dashboard   {'built' if (ROOT / 'web' / '.next' / 'BUILD_ID').exists() else 'not built yet'}")
@@ -162,6 +209,7 @@ def web_env(e):
 
 def local(a):
     folder_ok()
+    need_resume()
     bindir = pg_bin()
     if not bindir:
         check()
@@ -212,6 +260,7 @@ create schema if not exists extensions;
 
 
 def cloud(a):
+    need_resume()
     pw = role_passwords()
     upsert_env(ENV, {"CAREER_DB_HOST": a.host, "CAREER_DB_PORT": "5432", "CAREER_DB_WEB_PORT": "6543", "CAREER_DB_NAME": "postgres",
                      "CAREER_DB_SSL": "require", "CAREER_DB_USER_SUFFIX": f".{a.ref}"})
@@ -240,6 +289,7 @@ def password(_):
 
 def web(_):
     folder_ok()
+    need_resume()
     npm = shutil.which("npm")
     if not npm:
         sys.exit("npm is missing; install Node.js 20 or newer")
@@ -255,6 +305,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="cmd", required=True)
     s.add_parser("check").set_defaults(f=check)
+    x = s.add_parser("resume"); x.add_argument("file"); x.set_defaults(f=resume)
     x = s.add_parser("local"); x.add_argument("--port", type=int, default=54329); x.set_defaults(f=local)
     x = s.add_parser("cloud"); x.add_argument("--ref", required=True); x.add_argument("--host", required=True); x.set_defaults(f=cloud)
     s.add_parser("web").set_defaults(f=web)

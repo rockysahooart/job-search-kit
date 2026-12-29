@@ -28,7 +28,9 @@ These are my own numbers for December 10 to 29, 2026, from the dashboard I use. 
 
 ## Setup
 
-Paste this into your AI agent. It checks that it has what it needs, then guides you.
+**First time?** Open the [setup walkthrough](https://rockysahooart.github.io/job-search-kit/setup/) next to your agent. It tells you what to do at each step, and you can send me private feedback as you go.
+
+Or paste this into your AI agent. It checks that it has what it needs, then guides you.
 
 ```
 Set up my job search with this repo:
@@ -49,18 +51,22 @@ First, check that you're ready and show me a checklist:
    signed in, and read my Gmail. These can wait.
 
 If something is missing, tell me how to fix it in the
-app I'm using. Ask before you install anything.
-If 1, 2 or 3 fails, stop there.
+app I'm using. If 1, 2 or 3 fails, stop there.
 
 Then read AGENTS.md and guide me through setup, one
-step at a time. Never ask me for a password.
+step at a time. Ask me for my resume first. Don't
+install or build anything until I've shared it, and
+never make one up. Ask before each install, and never
+ask me for a password.
 ```
 
 ![Setup in four steps: paste the prompt, share your resume, approve the basics, and apply together](docs/images/setup-steps.svg)
 
 This installs a **skill** that your agent can use in any session. After setup, just ask about your job search. In Claude Code, you can also type `/job-search`.
 
-Have your current resume ready. I recommend **Claude Code**, because I built and used this with it. Other agents can work if they can run commands on your computer, on Mac, Windows or Linux.
+**You need your current resume.** Setup won't install or build anything without it.
+
+I recommend **Claude Code**, because I built and used this with it. Other agents can work if they can run commands on your computer, on Mac, Windows or Linux.
 
 ### Dos and don'ts
 
@@ -147,8 +153,8 @@ I haven't tested this skill in Microsoft Copilot. These rules come from Microsof
 
 | Step | Your agent | You |
 |:---|:---|:---|
-| **1. Paste the prompt** | Explains what is stored, downloads the kit and checks what your computer needs | Say yes to each install |
-| **2. Share your resume** | Reads it, asks only what's missing, builds your dashboard and starts finding jobs | Answer a few questions |
+| **1. Paste the prompt** | Explains what is stored, downloads the kit and checks what your computer needs | Say yes to storing your details |
+| **2. Share your resume** | Waits for your resume, reads it, installs what's missing, builds your dashboard and starts finding jobs | Give it your resume, say yes to each install and answer a few questions |
 | **3. Approve the basics** | Makes a one-page resume and drafts answers to common questions | Change or approve them, and choose who presses submit |
 | **4. Apply together** | Shows your best three matches and fills in the form | Pick one, check it and submit |
 
@@ -434,6 +440,8 @@ job-search-kit/
 ├── microsoft-copilot/    a separate skill for Microsoft Copilot
 ├── README.md
 ├── docs/images/          screenshots for this page
+├── docs/setup/           the walkthrough page
+├── feedback/             opens the encrypted answers
 ├── tests/install.py      the full install test
 └── app/                  copied to ~/job-search during setup
     ├── AGENTS.md         everyday instructions
@@ -506,6 +514,21 @@ Your agent writes these for you. Ask it to change any of them.
 - **Git** ignores your settings, profile, resumes, database and passwords, so they aren't uploaded by accident.
 
 `tests/test_security.py` checks the database permissions. Setup runs it, and you can run it again at any time.
+
+</details>
+
+<details>
+<summary><b>How walkthrough feedback stays private</b></summary>
+
+- **It never asks for your name.** The page makes up a test name for you.
+- **It removes personal details.** Emails, phone numbers, links, addresses, passwords and keys are taken out before you see the final version. It can't recognize every name, so check it before you encrypt.
+- **Only I can open it.** Your browser encrypts it with a public key, using AES-256. The private key is on my computer and isn't in this repo.
+- **The page can't send anything.** Its security policy blocks every outgoing connection. It has no cookies or analytics, and you send me the file yourself.
+- **Your notes stay in that browser tab** until you clear them or close it.
+- **GitHub hosts the page,** so it can see that someone visited. It can't see what you write.
+- **You're trusting this repo.** The code that encrypts your answers comes from here, and you can [read it](docs/setup).
+
+If you copy this kit for your own testers, delete `docs/setup/public-key.mjs` and run `node feedback/read.mjs keygen` to make your own keys. To read an answer file, run `node feedback/read.mjs <file>`.
 
 </details>
 
