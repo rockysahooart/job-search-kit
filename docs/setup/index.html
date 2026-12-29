@@ -15,6 +15,7 @@
   <main>
     <div class="side">
       <h1>Set up your job search</h1>
+      <p class="on-paper" id="paper-name"></p>
       <nav aria-label="Setup steps">
         <ol>
           <li><a href="#ready" data-go="ready">Before you start</a></li>
@@ -24,6 +25,7 @@
           <li><a href="#apply" data-go="apply">Apply together</a></li>
           <li><a href="#finish" data-go="finish">Finish</a></li>
           <li><a href="#send" data-go="send">Check and send</a></li>
+          <li><a href="#pdf" data-go="pdf">Create a PDF</a></li>
         </ol>
       </nav>
     </div>
@@ -248,6 +250,18 @@ ask me for a password.</pre><button class="button" id="copy-prompt" type="button
           <div class="actions move"><button class="button" type="submit">Encrypt and send</button><button class="button quiet" type="button" data-go="finish">Back</button></div>
           <p id="error" role="alert"></p>
         </section>
+        <section class="step" id="pdf" aria-labelledby="pdf-title">
+          <h2 id="pdf-title" tabindex="-1">Create a PDF</h2>
+          <p>Keep a copy of the instructions, the questions and your answers. You can do this before or after you send your feedback.</p>
+          <ol class="do">
+            <li>Press Create PDF. Your browser opens its print window.</li>
+            <li>In Chrome or Edge, choose <strong>Save as PDF</strong> as the destination. In Safari, use the <strong>PDF</strong> button.</li>
+            <li>Save it somewhere private. The PDF isn't encrypted.</li>
+          </ol>
+          <p>It uses your test name and leaves out the same personal details as your feedback. If a name is still showing, add it under Check and send first.</p>
+          <div class="actions move"><button class="button" id="create-pdf" type="button">Create PDF</button><button class="button quiet" type="button" data-go="send">Back to check and send</button></div>
+          <p id="pdf-status" role="status"></p>
+        </section>
       </form>
       <section id="done" hidden aria-labelledby="done-title">
         <h2 id="done-title" tabindex="-1"></h2>
@@ -259,6 +273,7 @@ ask me for a password.</pre><button class="button" id="copy-prompt" type="button
           <button class="button quiet" id="copy" type="button">Copy as text</button>
         </div>
         <div class="actions">
+          <button class="button quiet" type="button" data-go="pdf">Create a PDF</button>
           <button class="button quiet" id="edit" type="button">Change my feedback</button>
           <button class="button quiet" id="clear" type="button">Clear everything</button>
         </div>

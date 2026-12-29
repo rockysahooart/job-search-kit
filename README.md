@@ -28,7 +28,7 @@ These are my own numbers for December 10 to 29, 2026, from the dashboard I use. 
 
 ## Setup
 
-**First time?** Open the [setup walkthrough](https://rockysahooart.github.io/job-search-kit/setup/) next to your agent. It tells you what to do at each step, and you can send me private feedback as you go.
+**First time?** Open the [setup walkthrough](https://rockysahooart.github.io/job-search-kit/setup/) next to your agent. It tells you what to do at each step, and you can send me private feedback as you go. You can also save the whole thing, with your answers, as a PDF.
 
 Or paste this into your AI agent. It checks that it has what it needs, then guides you.
 

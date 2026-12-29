@@ -10,6 +10,7 @@ const steps = all(".step").map((s) => s.id);
 const STORE = "job-search-kit-setup"; // this tab only
 const REACHED = ["Step 1, getting started", "Step 2, sharing my resume", "Step 3, approving the basics", "Step 4, applying together"];
 let unsent = false;
+let delivered = false; // sent, and not changed since
 let name = "";
 
 // Notes stay in the tab, so a refresh doesn't lose them.
@@ -35,12 +36,13 @@ function load() {
 
 function show(id, focus = true) {
   if (!steps.includes(id)) id = steps[0];
-  done.hidden = true;
-  form.hidden = false;
+  const over = id === "send" && delivered;
+  done.hidden = !over;
+  form.hidden = over;
   for (const s of steps) $(s).classList.toggle("now", s === id);
   for (const a of all("nav a")) a.dataset.go === id ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current");
-  if (id === "send") preview();
-  if (focus) { scrollTo(0, 0); $(`${id}-title`).focus({ preventScroll: true }); }
+  if (id === "send" && !over) preview();
+  if (focus) { scrollTo(0, 0); $(over ? "done-title" : `${id}-title`).focus({ preventScroll: true }); }
 }
 const go = (id) => { if (location.hash.slice(1) === id) show(id); else location.hash = id; };
 
@@ -99,6 +101,7 @@ form.addEventListener("input", (event) => {
   if (event.target.id === "hide") return preview();
   if (event.target.id === "checked") { error.textContent = ""; return; }
   unsent = true;
+  delivered = false;
   save();
 });
 for (const b of all("button[data-go]")) b.addEventListener("click", () => go(b.dataset.go));
@@ -106,11 +109,12 @@ for (const b of all("button[data-stop]")) {
   b.addEventListener("click", () => {
     all('[name="reached"]').forEach((r) => { r.checked = r.value === REACHED[b.dataset.stop - 1]; });
     unsent = true;
+    delivered = false;
     save();
     go("finish");
   });
 }
-$("rename").addEventListener("click", () => { name = madeUpName(); $("name").textContent = name; save(); });
+$("rename").addEventListener("click", () => { name = madeUpName(); delivered = false; $("name").textContent = name; save(); });
 
 async function copy(text, box, say, message) {
   try {
@@ -167,7 +171,7 @@ async function send() {
 }
 
 function finished(ok) {
-  if (ok) unsent = false;
+  if (ok) { unsent = false; delivered = true; }
   $("done-title").textContent = ok ? "Your feedback was sent" : "Your feedback didn't send";
   $("done-text").textContent = ok
     ? "Thank you for helping. It was encrypted before it left your browser, and only I can open it. You can close this page."
@@ -211,7 +215,7 @@ $("share").addEventListener("click", async () => {
 $("copy").addEventListener("click", async () => {
   if (await copy(sealed.value, sealed, status, "Copied. Paste all of it into a message to me.")) unsent = false;
 });
-$("edit").addEventListener("click", () => { sealed.value = ""; unsent = true; show("finish"); });
+$("edit").addEventListener("click", () => { sealed.value = ""; unsent = true; delivered = false; go("finish"); });
 $("clear").addEventListener("click", () => {
   if (unsent && !confirm("You haven't sent your feedback yet. Clear it anyway?")) return;
   try { sessionStorage.removeItem(STORE); } catch { /* nothing kept */ }
@@ -220,6 +224,32 @@ $("clear").addEventListener("click", () => {
   load();
   save();
   unsent = false;
+  delivered = false;
   history.replaceState(null, "", location.pathname);
   show(steps[0]);
+});
+
+// The PDF is this page, printed: every step, with the answers written in. Nothing is uploaded.
+const title = document.title;
+function toPaper() {
+  const said = new Map(answers().map((a) => [a.id, a.answer]));
+  for (const q of all("[data-q]", form)) {
+    let p = q.querySelector(".answer");
+    if (!p) { p = document.createElement("p"); q.append(p); }
+    p.className = said.has(q.dataset.q) ? "on-paper answer" : "on-paper answer none";
+    p.textContent = said.get(q.dataset.q) ?? "No answer";
+  }
+  const day = new Date().toLocaleDateString("en-US", { dateStyle: "long" });
+  $("paper-name").textContent = `${name}, ${day}`;
+  document.title = `job-search-setup-${name.toLowerCase().replaceAll(" ", "-")}`; // browsers use it as the file name
+}
+function offPaper() {
+  document.title = title;
+  for (const p of all(".answer", form)) p.remove();
+}
+addEventListener("beforeprint", toPaper);
+addEventListener("afterprint", offPaper);
+$("create-pdf").addEventListener("click", () => {
+  $("pdf-status").textContent = "";
+  try { print(); } catch { $("pdf-status").textContent = "This browser couldn't open its print window. Try Chrome, Edge or Safari on a computer."; }
 });
