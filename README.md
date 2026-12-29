@@ -50,7 +50,9 @@ It works on Mac, Windows and Linux. You need Python 3.9+, PostgreSQL 14+, Node.j
 
 </details>
 
-> **Before you start:** your workspace will hold personal information that the kit does not encrypt. Turn on disk encryption, and read [Security and privacy](#security-and-privacy).
+| Before you start |
+|:---|
+| Your workspace will hold personal information that the kit does not encrypt. Turn on disk encryption, and read [Security and privacy](#security-and-privacy). |
 
 ## What it does
 
@@ -310,13 +312,14 @@ Your agent writes these for you. Ask it to change any of them.
 
 ## Security and privacy
 
-> [!IMPORTANT]
-> **Read this before you use the kit.** It is a personal project, shared as it is, with no warranty. Nobody independent has audited its security. Your workspace will hold your resume, contact details, job history and parts of your emails, and **the kit does not encrypt those files itself**. Turn on your computer's disk encryption first. Your agent also acts with the access you give it, so watch its first few applications and keep "stop before submit" on until you trust it.
+| Important |
+|:---|
+| **Read this before you use the kit.** It is a personal project, shared as it is, with no warranty. Nobody independent has audited its security. Your workspace will hold your resume, contact details, job history and parts of your emails, and **the kit does not encrypt those files itself**. Turn on your computer's disk encryption first. Your agent also acts with the access you give it, so watch its first few applications and keep "stop before submit" on until you trust it. |
 
 ### What is encrypted, and what is not
 
 | Where your information is | Protection |
-|---|---|
+|:---|:---|
 | **Files on your computer:** database, resumes, settings, backups | **Not encrypted by the kit.** They rely on your disk encryption: FileVault on a Mac, BitLocker or Device Encryption on Windows, LUKS on Linux. |
 | **Between the scripts, database and dashboard on your computer** | Not encrypted, because it never leaves your computer. The database and dashboard listen only on `127.0.0.1`, which other devices can't reach. |
 | **Database passwords** | Random, 32 bytes each. The database keeps only salted SCRAM-SHA-256 hashes. The scripts need the real ones, so they are in `.env` as plain text. |
