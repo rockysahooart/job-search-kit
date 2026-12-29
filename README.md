@@ -1,6 +1,6 @@
 # Job Search Kit
 
-A job hunt assistant and management platform, run by the AI agent you already use.
+A job hunt assistant and management platform, run by your AI agent.
 
 **I built it for my own job search and sent 719 applications in 20 days. The first interview invitation came on day five.**
 
@@ -134,7 +134,7 @@ Each version records what it came from, what changed, which application it went 
 
 ## Using it
 
-Open your agent in `~/job-search` and talk to it. Start with "Apply to today's jobs".
+Open your agent in `~/job-search` and say "Apply to today's jobs".
 
 <details>
 <summary><b>Things you can say</b></summary>
