@@ -10,7 +10,8 @@
 Local mode needs PostgreSQL 14+ and Node.js 20+. The database listens on
 127.0.0.1 only and lives in data/postgres.
 """
-import argparse, base64, getpass, hashlib, hmac, os, platform, secrets, shutil, subprocess, sys, tempfile
+import argparse, base64, getpass, hashlib, hmac, os, platform, secrets, shutil, socket, subprocess, sys, tempfile
+import urllib.error, urllib.request
 from pathlib import Path
 import cwlib
 from cwlib import ROOT, upsert_env
@@ -77,8 +78,37 @@ def folder_ok():
         ROOT.chmod(0o700)  # other accounts on this computer cannot look inside
 
 
+def access():
+    """What the agent itself may do here. Sandboxed agents often block all three."""
+    found = {}
+    try:
+        with tempfile.TemporaryFile(dir=ROOT):
+            found["Folder"] = "ok"
+    except OSError:
+        found["Folder"] = "BLOCKED: can't write to this folder"
+    try:
+        with socket.create_server(("127.0.0.1", 0)) as s, socket.create_connection(s.getsockname(), 5):
+            found["Localhost"] = "ok"
+    except OSError:
+        found["Localhost"] = "BLOCKED: the database and dashboard run on 127.0.0.1"
+    try:
+        urllib.request.urlopen("https://boards-api.greenhouse.io/v1/boards/gitlab", timeout=15).close()
+        found["Internet"] = "ok"
+    except urllib.error.HTTPError:
+        found["Internet"] = "ok"
+    except OSError as e:
+        found["Internet"] = f"BLOCKED: can't reach a job board ({getattr(e, 'reason', e)})"
+    return found
+
+
 def check(_=None):
     folder_ok()
+    can = access()
+    for k, v in can.items():
+        print(f"{k:<12}{v}")
+    blocked = any(v != "ok" for v in can.values())
+    if blocked:
+        print("If your agent runs commands in a sandbox, allow this access or approve the command, then check again.")
     pg, node = pg_bin(), node_ok()
     get_pg, get_node = INSTALL.get(platform.system(), ("sudo apt install postgresql", "https://nodejs.org"))
     print(f"Python      {platform.python_version()}")
@@ -89,7 +119,7 @@ def check(_=None):
     print(f"Dashboard   {'built' if (ROOT / 'web' / '.next' / 'BUILD_ID').exists() else 'not built yet'}")
     if WINDOWS and not (pg and node):
         print("After installing, open a new terminal so Windows can find the programs.")
-    return 0 if pg and node else 1
+    return 0 if pg and node and not blocked else 1
 
 
 def scram_verifier(password, iterations=4096):

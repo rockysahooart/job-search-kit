@@ -14,15 +14,48 @@ To find an existing one, look for `~/job-search/scripts/cw.py`, then ask the use
 
 ## Setup
 
-Do the steps yourself and explain them in plain words. Ask one thing at a time. Allow about 20 minutes, most of it the user's answers.
+The person pasted one prompt and may never have used a terminal. You guide them the whole way, in four steps.
 
-**1. Download the kit, then copy the application.** Skip the download if you are already reading this from a local copy.
+### How to guide them
+
+- **One question at a time.** Ask, then wait. Two or three short related questions together are fine.
+- **You run the commands.** Say what is happening in a sentence. Don't show commands, file names or logs unless they ask or something fails.
+- **Say where they are.** Start each step with its number and name, for example "Step 2 of 4: share your resume."
+- **Recommend.** When there is a choice, give a default and a short reason, so they can just say yes.
+- **Look before asking.** Never ask for something their resume already says.
+- **Let them skip.** Anything marked optional can wait. Tell them how to ask for it later.
+- **Pick up where they stopped.** If the workspace already exists but isn't finished, run `python3 scripts/setup.py check`, see what is missing and go on from there.
+- **When something fails,** read the error, fix the cause and run it again. The setup commands are safe to repeat.
+
+On Windows, type `python` instead of `python3`.
+
+### Step 1 of 4: Get started
+
+**Check that you can do this,** before anything else, and show the result as a short checklist:
+
+1. **Terminal.** You can run commands on the person's own computer. A chat app or a cloud session can't.
+2. **Access.** You can write to their home folder and reach the internet and localhost.
+3. **Repo root.** You have this repository, and its root contains `AGENTS.md`, `SKILL.md` and `app/`. Never set it up from a subfolder or from `app/` alone.
+4. **Programs.** The check below lists them.
+5. **Browser and Gmail.** Say whether you have each. They can wait until step 4 and afterwards.
+
+If 1, 2 or 3 fails, stop and say how to fix it in the app they are using. "Setup for six popular agents" in `README.md` lists where each setting is. Recommend Claude Code if their app can't do it.
+
+**Never** ask for a password or sign-in code, turn off permission checks, or suggest that they do.
+
+**Welcome them** in your own words, along these lines:
+
+> I'll set up your job search. It takes four steps: I get your computer ready, you share your resume, you approve what I'll send, and we apply to a job together. Most of it is me working. You can stop at any time and pick it up later.
+
+**Tell them about privacy, and get a yes before going on:** the workspace holds their resume, contact details and parts of their emails, the kit does not encrypt those files, and you will be able to read them. Suggest turning on FileVault, BitLocker or LUKS if it is off. Never turn it on for them. "Security and privacy" in `README.md` has the details.
+
+**Download the kit and copy the application.** Skip the download if you are already reading this from a local copy.
 
 ```bash
 git clone https://github.com/rockysahooart/job-search-kit ~/job-search-kit
 ```
 
-If you load skills from a folder of your own, clone it there instead, so it is there next time. If the folder already exists, run `git pull` in it instead. That folder is `<this folder>` below.
+No Git? Download and unzip https://github.com/rockysahooart/job-search-kit/archive/refs/heads/main.zip instead. If you load skills from a folder of your own, clone it there instead, so it is there next time. If the folder already exists, run `git pull` in it instead. That folder is `<this folder>` below.
 
 For the workspace, use `~/job-search` unless the user prefers another place. Avoid Documents, Desktop and iCloud folders on a Mac, because scheduled updates can't read them, and OneDrive folders on Windows. The path can't contain an apostrophe. Never copy over an existing workspace.
 
@@ -38,9 +71,7 @@ Copy-Item "<this folder>\app\*" "$HOME\job-search" -Recurse -Force
 Set-Location "$HOME\job-search"
 ```
 
-The remaining commands are the same on every system, except that Windows says `python` instead of `python3`.
-
-**2. Check the computer.** `python3 scripts/setup.py check` lists what is missing. It works on Mac, Windows and Linux, and needs Python 3.9+, PostgreSQL 14+, Node.js 20+, and Chrome, Chromium or Edge. Ask before installing anything.
+**Check the computer and your own access.** `python3 scripts/setup.py check` tests whether you can write to the folder, use localhost and reach the internet, then lists missing programs. If something says BLOCKED, your sandbox is stopping you: ask the person to allow it, and name the setting in the app they are using. The kit needs Python 3.9+, PostgreSQL 14+, Node.js 20+, and Chrome, Chromium or Edge. Name everything missing in one message, say what each is for, and ask once before installing.
 
 | | Mac (Homebrew) | Windows (winget) | Linux (Debian or Ubuntu) |
 |---|---|---|---|
@@ -58,46 +89,67 @@ winget install PostgreSQL.PostgreSQL.16 --source winget --override "--mode unatt
 
 Open a new terminal after installing on Windows, so it can find the new programs.
 
-Then tell the user, in your own words: the workspace holds their resume, contact details and parts of their emails, the kit does not encrypt those files, and you will be able to read them. Suggest turning on FileVault, BitLocker or LUKS if it is off. Never turn it on for them. "Security and privacy" in `README.md` has the details.
+### Step 2 of 4: Share your resume
 
-**3. Learn about the person.** Copy `config/settings.example.json` to `config/settings.json` and `config/profile.example.json` to `config/profile.json`. Replace every example value. Ask for their current resume and take the work history from it, word for word where you can. Then ask for:
+**Ask for their current resume** as a file or pasted text. Read it first.
+
+**Then ask only what it doesn't answer:**
 
 - the job titles they want, and any they don't
 - where they can work, and whether remote or hybrid is fine
-- years of experience, and the most a posting may ask for
+- the most years of experience a posting may ask for. Suggest a number from their resume
 - work authorization, whether they need sponsorship, start date and salary answer
 
-Leave anything they don't answer as `null`. Read the finished profile back to them.
+Copy `config/settings.example.json` to `config/settings.json` and `config/profile.example.json` to `config/profile.json`, and replace every example value. Take the work history word for word where you can. Leave anything they don't answer as `null`. Read a short summary back and correct it with them.
 
-**4. Build it.**
+**Build the workspace.** Tell them it takes a few minutes.
 
 ```bash
 python3 scripts/setup.py local
 python3 scripts/settings.py apply
+```
+
+**Start finding jobs now,** in the background, so matches are waiting later. It takes about ten minutes. If you can't run something in the background, do it at the end of this step.
+
+```bash
+python3 scripts/job_discovery.py run
+```
+
+Meanwhile, build the dashboard:
+
+```bash
 python3 scripts/setup.py web
 python3 scripts/workspace.py start
 python3 tests/test_security.py
 ```
 
-Open http://localhost:4311 for them.
+Open http://localhost:4311 for them. Say that it is theirs, that it runs only on this computer, and that jobs are on their way.
 
-**5. Approve the standard answers.** Show each drafted application answer. Save the ones they agree to with `python3 scripts/settings.py approve KEY --note "their words"`.
+### Step 3 of 4: Approve what gets sent
 
-**6. Make the first resume.** Follow `docs/resumes.md`. They approve it before it goes anywhere.
+**The resume.** Make the first one with `docs/resumes.md`, show them the PDF and change it until they approve it. Nothing goes out before that.
 
-**7. Choose how applying works.** Ask: "Should I stop before submit so you can check each application, or submit the ones that need no account myself?" Set `apply_mode` to `review` or `submit`. If they are unsure, keep `review`.
+**The standard answers.** Show the drafted answers in one short list and ask what to change. Save the ones they agree to with `python3 scripts/settings.py approve KEY --note "their words"`.
 
-**8. Connect Gmail.** The user connects it in your own settings. Then run the first sync from the date their search began (`docs/gmail-sync.md`). It only reads.
+**Who presses submit.** Ask: "Should I stop before submit so you can check each application, or submit the ones that need no account myself? I suggest stopping, at least for the first few." Set `apply_mode` to `review` or `submit`. If they are unsure, keep `review`.
 
-**9. Connect the browser.** The user connects their own browser and signs in to LinkedIn themselves. Tell them that LinkedIn restricts automated tools, and let them decide whether to use this part (`docs/linkedin.md`).
+### Step 4 of 4: Apply to your first job
 
-**10. Fill the job feed.** `python3 scripts/job_discovery.py run` takes about ten minutes.
+**Connect the browser.** They connect a browser to you and do any signing in themselves. In Claude Code, that is the Claude in Chrome extension. For other agents, see "Setup for six popular agents" in `README.md`. If you can't attach files in the browser, ask them to attach the resume.
 
-**11. Schedule updates.** Ask which times suit them.
+**Show the best three matches** from `python3 scripts/cw.py to-apply`, with a sentence on why each one fits. If nothing matches, suggest wider titles, places or dates.
 
-- Job feed: `python3 scripts/schedule.py install --feed 08:00 13:00 --at-login`
-- Gmail, interviews and leads need an agent. If yours has a scheduler, give it `docs/scheduled-update.md` as the prompt, with the workspace as its folder, and record the times: `python3 scripts/settings.py set gmail_schedule 08:15 17:00`. If it has a command line instead, put that in `agent_command` and add `--sync 08:15 17:00`.
+**Do the first one together.** Follow `docs/applications.md`. Say what you are filling in, stop before submit whatever the mode, and let them check it. Then show it on the dashboard.
 
-**12. Start.** Run `python3 scripts/cw.py to-apply`, show the best few, and offer to begin.
+**Tell them setup is done,** and give them three things to say next: "Apply to today's jobs", "What do I need to finish myself?" and "Make a resume for this job".
 
-If a step fails, read the error, fix the cause and run it again. The setup commands are safe to repeat.
+### Afterwards, if they want
+
+Offer these one at a time. Each is optional.
+
+- **Track replies from Gmail.** They connect Gmail in your own settings. Run the first sync from the date their search began (`docs/gmail-sync.md`). It only reads.
+- **Find leads on LinkedIn.** They sign in themselves. Tell them that LinkedIn restricts automated tools and can limit accounts, and let them decide (`docs/linkedin.md`).
+- **Update on a schedule.** Ask which times suit them.
+  - Job feed: `python3 scripts/schedule.py install --feed 08:00 13:00 --at-login`
+  - Gmail, interviews and leads need an agent. If yours has a scheduler, give it `docs/scheduled-update.md` as the prompt, with the workspace as its folder, and record the times: `python3 scripts/settings.py set gmail_schedule 08:15 17:00`. If it has a command line instead, put that in `agent_command` and add `--sync 08:15 17:00`.
+- **Open the dashboard on a phone.** This puts it online (`docs/cloud.md`).

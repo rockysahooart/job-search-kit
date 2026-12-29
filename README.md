@@ -28,39 +28,78 @@ These are my own numbers for December 10 to 29, 2026, from the dashboard I use. 
 
 ## Setup
 
-**1. The link**
+Paste this into your AI agent. It checks that it has what it needs, then guides you.
 
 ```
-https://github.com/rockysahooart/job-search-kit
+Set up my job search with https://github.com/rockysahooart/job-search-kit
+
+First, check that you're ready and show me a short checklist:
+1. You can run terminal commands on this computer, not in the cloud.
+2. You can write to my home folder and reach the internet and localhost.
+3. You have the repo. Download it if you don't, and confirm its root has AGENTS.md, SKILL.md and app/.
+4. This computer has Python 3.9+, PostgreSQL 14+, Node.js 20+ and Chrome, Edge or Chromium.
+5. You can use a browser where I'm signed in, and read my Gmail. These can wait.
+
+If something is missing, tell me how to fix it in the app I'm using. Ask before you install anything. If 1, 2 or 3 fails, stop there.
+
+Then read AGENTS.md and guide me through setup, one step at a time. Never ask me for a password.
 ```
 
-**2. The prompt**
-
-Paste this into your AI agent. Any agent works if it can run commands on your computer:
-
+```mermaid
+flowchart TD
+  one["<b>1. Paste the prompt</b><br/>Your agent gets your computer ready"]
+  two["<b>2. Share your resume</b><br/>It asks what you want and starts finding jobs"]
+  three["<b>3. Approve what gets sent</b><br/>Check your resume and standard answers"]
+  four["<b>4. Apply to your first job</b><br/>You do it together, and you check it first"]
+  one --> two --> three --> four
 ```
-Set up my job search with this kit: https://github.com/rockysahooart/job-search-kit
 
-Download it, read AGENTS.md, and do the setup steps with me one at a time. Ask before you install anything.
-```
+Have your current resume ready. I recommend **Claude Code**, because I built and used this with it. Other agents can work if they can run commands on your computer, on Mac, Windows or Linux.
 
-Your agent does the rest and asks you questions along the way. Have your current resume ready and allow about 20 minutes. When it's done, your dashboard is at http://localhost:4311.
+### Dos and don'ts
+
+| Do | Don't |
+|:---|:---|
+| Use Claude Code on your own computer | Use a regular chat app, or a cloud session. Neither can reach your files |
+| Let it run terminal commands, and read each request before you approve it | Turn on a mode that skips every permission check |
+| Install the [Claude in Chrome](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn) extension, and sign in with the same account | Type a password or sign-in code into the chat. Sign in yourself, in the browser |
+| Connect Gmail in your agent's own settings | Give it your Gmail password |
+| Keep your workspace in `~/job-search`, and open that folder each time | Put it in Desktop, Documents, iCloud or OneDrive, or upload it to a public repo |
+| Turn on disk encryption | Set this up on a shared or work computer |
+| Check your first few applications before they're sent | Approve an answer that isn't true |
+| Keep your computer awake for scheduled updates | Set it up inside WSL on Windows. The Chrome extension doesn't work there |
 
 <details>
-<summary><b>What the setup does, and what your computer needs</b></summary>
+<summary><b>Setup for six popular agents</b></summary>
 
-The agent will:
+Every agent needs the same four things: commands on your computer, internet and localhost access, a browser you're signed in to, and Gmail. The last two are only for applying and tracking replies.
 
-1. download the kit and copy the application to its own folder, `~/job-search` by default
-2. read your resume and ask about the jobs you want
-3. create a private database and build the dashboard
-4. show you the standard application answers to approve
-5. make your first resume for you to approve
-6. ask whether it should stop before submit
-7. help you connect Gmail and your browser
-8. fill the job feed and set up a schedule
+| Agent | Terminal | Browser | Gmail |
+|:---|:---|:---|:---|
+| **Claude Code** (recommended) | Needs a paid Claude plan. In the desktop app, open the Code tab and choose **Local**. Start in Manual mode | Install [Claude in Chrome](https://code.claude.com/docs/en/chrome). In a terminal, start with `claude --chrome` | **+** > Connectors > Gmail |
+| **Codex** | Use the ChatGPT desktop app. Network access is [off by default](https://learn.chatgpt.com/docs/agent-approvals-security), so approve it when asked | Settings > Computer Use, then [install the extension](https://learn.chatgpt.com/docs/chrome-extension) | Install the Gmail [plugin](https://learn.chatgpt.com/docs/plugins) |
+| **Grok Build** (was Cursor) | Use the desktop app. Its [sandbox](https://docs.grok.com/build/agents-window/agent/security/run-modes) blocks the network by default. Don't choose Run Everything | [Built in](https://docs.grok.com/build/agents-window/agent/tools/browser). Sign in to sites there | Gmail plugin in its [marketplace](https://cursor.com/marketplace) |
+| **Google Antigravity** (replaced Gemini CLI for personal accounts) | Use the desktop app, and keep [permissions](https://antigravity.google/docs/permissions/) on Ask | [Built in](https://antigravity.google/docs/browser/) for personal accounts. Sign in to sites there | Google's [Gmail server](https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server), which takes some setup |
+| **GitHub Copilot** in VS Code | Run the session on your machine with [Manual permissions](https://code.visualstudio.com/docs/agents/run/approvals) | [Built in](https://code.visualstudio.com/docs/agents/run/browser-tools). Sign in on a page, then choose **Share with Agent** | Needs a Gmail MCP server |
+| **Devin Desktop** (was Windsurf) | Use the local agent in [Code mode](https://docs.devin.ai/desktop/terminal), which asks first | [Built in](https://docs.devin.ai/desktop/browser). Sign in to sites there | Needs a Gmail MCP server |
 
-It works on Mac, Windows and Linux. You need Python 3.9+, PostgreSQL 14+, Node.js 20+ and Chrome, Chromium or Microsoft Edge. The agent checks for these and offers to install what is missing.
+I've only used the kit with Claude Code. The other five rows come from each product's documentation in December 2026, and I haven't tested them. With a built-in browser, you may have to attach your resume to forms yourself. Without Gmail, you can still apply, and tell your agent about replies.
+
+</details>
+
+<details>
+<summary><b>What happens in each step</b></summary>
+
+| Step | Your agent | You |
+|:---|:---|:---|
+| **1. Paste the prompt** | Explains what is stored, downloads the kit and checks what your computer needs | Say yes to each install |
+| **2. Share your resume** | Reads it, asks only what's missing, builds your dashboard and starts finding jobs | Answer a few questions |
+| **3. Approve what gets sent** | Makes a one-page resume and drafts answers to common questions | Change or approve them, and choose who presses submit |
+| **4. Apply to your first job** | Shows your best three matches and fills in the form | Pick one, check it and submit |
+
+After that, you can add Gmail tracking, LinkedIn leads and scheduled updates, or skip them. You can stop at any point and ask your agent to continue later.
+
+The kit needs Python 3.9+, PostgreSQL 14+, Node.js 20+ and Chrome, Chromium or Microsoft Edge. They are all free, and the agent offers to install what is missing.
 
 </details>
 
@@ -197,7 +236,7 @@ The agent reads only what the task needs. It starts with a short file and opens 
 ```mermaid
 flowchart TD
   skill["SKILL.md<br/>is there a workspace yet?"]
-  setup["12 setup steps"]
+  setup["4 setup steps"]
   agents["app/AGENTS.md<br/>the loop and the rules"]
   req["docs/requests.md<br/>what you say, what to run"]
   apply["applications.md"]
@@ -336,7 +375,7 @@ The scripts use Python's standard library, so there are no Python packages to in
 ```
 job-search-kit/
 ├── AGENTS.md             where any agent starts
-├── SKILL.md              the setup steps
+├── SKILL.md              how the agent guides setup
 ├── README.md
 ├── docs/images/          screenshots for this page
 ├── tests/install.py      the full install test
