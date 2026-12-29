@@ -2,6 +2,8 @@
 
 A job hunt assistant and management platform, run by the AI agent you already use.
 
+**I built it for my own job search and sent 719 applications in 20 days. The first interview invitation came on day five.**
+
 You talk to your agent in plain words. It finds jobs, fills in applications, tailors your resume, reads your job emails and prepares you for interviews. A private dashboard on your own computer shows where everything stands and what needs you.
 
 It works with any agent that can run commands on your computer. Filling in forms and reading LinkedIn also need browser access, and email tracking needs Gmail access.
@@ -14,15 +16,13 @@ It works with any agent that can run commands on your computer. Filling in forms
 
 ## Why I built this
 
-I'm a product designer, and I built this while I was unemployed and looking for work.
+I'm a product designer, and I built this while I was unemployed and looking for work. I wanted my search to move fast, so I split it up. My agent takes the repetitive part: finding jobs, filling in forms, tailoring resumes, reading replies and keeping records. I spend my time on my design skills, my portfolio and preparing for interviews.
 
-I wanted my search to move fast, so I split the work. My agent takes the repetitive part: finding jobs, filling in forms, tailoring resumes, reading replies and keeping records. I spend my time on my design skills, my portfolio and preparing for interviews.
+**My first 20 days with it**
 
-**What happened in my first 20 days**
-
-| 719 | 689 | 36 a day | 8 callbacks | 4 days |
-|:---:|:---:|:---:|:---:|:---:|
-| applications sent | different companies | on average | 3 interview invitations and 5 assessments | to the first interview invitation |
+| 719 applications | 8 callbacks | 4 days |
+|:---:|:---:|:---:|
+| to 689 companies, about 36 a day | 3 interview invitations and 5 assessments | to my first interview invitation |
 
 These are my own numbers for December 10 to 29, 2026, from the dashboard I use. They count every application I sent, including the ones the agent didn't fill in. Most are still waiting for an answer.
 
