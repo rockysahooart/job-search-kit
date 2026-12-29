@@ -55,14 +55,7 @@ Then read AGENTS.md and guide me through setup, one
 step at a time. Never ask me for a password.
 ```
 
-```mermaid
-flowchart TD
-  one["<b>1. Paste the prompt</b><br/>Your agent gets<br/>your computer ready"]
-  two["<b>2. Share your resume</b><br/>Say what you want,<br/>and it finds jobs"]
-  three["<b>3. Approve the basics</b><br/>Check your resume<br/>and your answers"]
-  four["<b>4. Apply together</b><br/>It fills in the form,<br/>and you check it"]
-  one --> two --> three --> four
-```
+![Setup in four steps: paste the prompt, share your resume, approve the basics, and apply together](docs/images/setup-steps.svg)
 
 Have your current resume ready. I recommend **Claude Code**, because I built and used this with it. Other agents can work if they can run commands on your computer, on Mac, Windows or Linux.
 
