@@ -16,7 +16,15 @@ To find an existing one, look for `~/job-search/scripts/cw.py`, then ask the use
 
 Do the steps yourself and explain them in plain words. Ask one thing at a time. Allow about 20 minutes, most of it the user's answers.
 
-**1. Copy the application.** Use `~/job-search` unless the user prefers another place. Avoid Documents, Desktop and iCloud folders on a Mac, because scheduled updates can't read them. Never copy over an existing workspace.
+**1. Download the kit, then copy the application.** Skip the download if you are already reading this from a local copy. In Claude Code, put it in the skills folder so it is there next time:
+
+```bash
+git clone https://github.com/rockysahooart/job-search-kit ~/.claude/skills/job-search
+```
+
+With any other agent, clone it to `~/job-search-kit`. If the folder already exists, run `git pull` in it instead. That folder is `<this folder>` below.
+
+For the workspace, use `~/job-search` unless the user prefers another place. Avoid Documents, Desktop and iCloud folders on a Mac, because scheduled updates can't read them. Never copy over an existing workspace.
 
 ```bash
 mkdir -p ~/job-search && cp -R <this folder>/app/. ~/job-search/ && cd ~/job-search

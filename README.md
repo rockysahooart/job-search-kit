@@ -10,7 +10,47 @@ It works with any agent that can run commands on your computer. Filling in forms
 
 *Every name in these screenshots is made up.*
 
-**Contents:** [What it does](#what-it-does) · [Install](#install) · [Using it](#using-it) · [Architecture](#architecture) · [Settings](#settings) · [Your information](#your-information) · [Limits](#limits) · [Troubleshooting](#troubleshooting)
+**Contents:** [Setup](#setup) · [What it does](#what-it-does) · [Using it](#using-it) · [Architecture](#architecture) · [Settings](#settings) · [Your information](#your-information) · [Limits](#limits) · [Troubleshooting](#troubleshooting)
+
+## Setup
+
+**1. The link**
+
+```
+https://github.com/rockysahooart/job-search-kit
+```
+
+**2. The prompt for Claude**
+
+Open Claude Code, in the terminal or in the Claude desktop app, and paste this:
+
+```
+Set up my job search with this kit: https://github.com/rockysahooart/job-search-kit
+
+Download it, read SKILL.md, and do the setup steps with me one at a time. Ask before you install anything.
+```
+
+Claude does the rest and asks you questions along the way. Have your current resume ready and allow about 20 minutes. When it's done, your dashboard is at http://localhost:4311.
+
+Using a different agent? Paste the same prompt into any agent that can run commands on your computer.
+
+<details>
+<summary>What the setup does, and what your computer needs</summary>
+
+The agent will:
+
+1. download the kit and copy the application to its own folder, `~/job-search` by default
+2. read your resume and ask about the jobs you want
+3. create a private database and build the dashboard
+4. show you the standard application answers to approve
+5. make your first resume for you to approve
+6. ask whether it should stop before submit
+7. help you connect Gmail and your browser
+8. fill the job feed and set up a schedule
+
+You need a Mac or Linux computer with Python 3.9+, PostgreSQL 14+, Node.js 20+ and Chrome, Chromium or Microsoft Edge. The agent checks for these and offers to install what is missing.
+
+</details>
 
 ## What it does
 
@@ -58,46 +98,6 @@ Each version records what it came from, what changed, which application it went 
 | Follow-ups | Applications that are due a nudge |
 | Resume and cover letter PDFs | Built from your profile. Resumes are checked to fit one page and to be readable by resume scanners |
 | Scheduled updates | The job feed, Gmail sync and interview prep at times you choose |
-
-## Install
-
-You need:
-
-- a Mac or Linux computer
-- Python 3.9+, PostgreSQL 14+ and Node.js 20+
-- Chrome, Chromium or Microsoft Edge
-- your current resume
-
-Your agent checks for these and asks before installing anything.
-
-**Claude Code**
-
-```bash
-git clone https://github.com/rockysahooart/job-search-kit ~/.claude/skills/job-search
-```
-
-Start Claude Code and say: **set up my job search**.
-
-**Any other agent**
-
-```bash
-git clone https://github.com/rockysahooart/job-search-kit
-```
-
-Open the folder in your agent and say: **read AGENTS.md and set up my job search**.
-
-Allow about 20 minutes. The agent will:
-
-1. copy the application to its own folder, `~/job-search` by default
-2. read your resume and ask about the jobs you want
-3. create a private database and build the dashboard
-4. show you the standard application answers to approve
-5. make your first resume for you to approve
-6. ask whether it should stop before submit
-7. help you connect Gmail and your browser
-8. fill the job feed and set up a schedule
-
-Then open http://localhost:4311.
 
 ## Using it
 
@@ -171,7 +171,7 @@ flowchart TD
 
 | File | Its job |
 |---|---|
-| `SKILL.md` | Tells an agent when to use the kit and how to install it |
+| `SKILL.md` | Tells an agent when to use the kit, and how to download and set it up |
 | `AGENTS.md` | Points agents that don't use skills to the same steps |
 | `app/AGENTS.md` | The everyday instructions, copied into your workspace |
 | `app/docs/` | One guide for each kind of task |
