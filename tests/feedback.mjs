@@ -50,3 +50,37 @@ assert.equal(clean("Zoë Smith said Zoë's agent called Acme Corp. Smithy stayed
 assert.match(madeUpName(), /^[A-Z][a-z]+ [A-Z][a-z]+ \d\d$/);
 assert.ok(new Set(Array.from({ length: 200 }, madeUpName)).size > 190, "names vary");
 console.log("Privacy checks passed.");
+
+// The results database, in a temporary folder with its own keys.
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+const dir = mkdtempSync(join(tmpdir(), "jsk-feedback-"));
+try {
+  const env = { ...process.env, JSK_FEEDBACK_HOME: join(dir, "home"), JSK_FEEDBACK_PUBLIC: join(dir, "public.mjs") };
+  const tool = (...args) => execFileSync(process.execPath, ["feedback/read.mjs", ...args], { env, encoding: "utf8" });
+  tool("keygen");
+  const { default: pub } = await import(`file://${join(dir, "public.mjs")}`);
+  const person = (name, story) => ({ name, date: "2026-01-02", answers: [
+    { id: "agent", question: "Which agent will you use?", answer: "Codex" }, { id: "story", question: "What happened?", answer: story }] });
+  const inbox = join(dir, "in"); execFileSync(process.execPath, ["-e", `require("fs").mkdirSync(${JSON.stringify(inbox)})`]);
+  const sealedOne = await seal(pub, person("Calm Fox 11", "Robert'); drop table answers;--\n\u001b[31mred"));
+  writeFileSync(join(inbox, "calm-fox-11.txt"), sealedOne);
+  writeFileSync(join(inbox, "calm-fox-11 (1).txt"), sealedOne.replace(/(.{76})/g, "$1\r\n"));
+  writeFileSync(join(inbox, "bold-owl-22.txt"), await seal(pub, person("Bold Owl 22", "=HYPERLINK(1)")));
+  writeFileSync(join(inbox, "shopping.txt"), "milk");
+  assert.match(tool("add", inbox), /2 new, 1 already saved, 0 could not/);
+  assert.match(tool("add", inbox), /0 new, 3 already saved/);
+  assert.match(tool("list"), /1\. .*\n2\. /);
+  const report = tool("report");
+  assert.ok(report.includes("2 of 2 answered") && report.includes("drop table answers") && !report.includes("\u001b"));
+  const csv = join(dir, "out.csv"); tool("export", csv);
+  assert.ok(readFileSync(csv, "utf8").includes(`"'=HYPERLINK(1)"`), "formulas can't run in a spreadsheet");
+  writeFileSync(join(inbox, "wrong.txt"), await seal(a.pub, person("x", "y")));
+  assert.equal(spawnSync(process.execPath, ["feedback/read.mjs", "add", inbox], { env }).status, 1, "files for another key are reported");
+  const fox = tool("list").match(/(\d+)\. Calm Fox/)[1]; tool("delete", fox);
+  assert.ok(!tool("report").includes("Calm Fox") && !readFileSync(join(dir, "home", "feedback.db")).includes("drop table answers"), "deleted for good");
+  if (process.platform !== "win32") assert.equal(statSync(join(dir, "home", "feedback.db")).mode & 0o777, 0o600);
+  console.log("Results database checks passed.");
+} finally { rmSync(dir, { recursive: true, force: true }); }

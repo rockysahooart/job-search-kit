@@ -441,7 +441,7 @@ job-search-kit/
 ├── README.md
 ├── docs/images/          screenshots for this page
 ├── docs/setup/           the walkthrough page
-├── feedback/             opens the encrypted answers
+├── feedback/             opens the feedback and keeps it in a private database
 ├── tests/install.py      the full install test
 └── app/                  copied to ~/job-search during setup
     ├── AGENTS.md         everyday instructions
@@ -528,7 +528,17 @@ Your agent writes these for you. Ask it to change any of them.
 - **GitHub hosts the page,** so it can see that someone visited. It can't see what you write.
 - **You're trusting this repo.** The code that encrypts your answers comes from here, and you can [read it](docs/setup).
 
-If you copy this kit for your own testers, delete `docs/setup/public-key.mjs` and run `node feedback/read.mjs keygen` to make your own keys. To read an answer file, run `node feedback/read.mjs <file>`.
+If you copy this kit for your own testers, delete `docs/setup/public-key.mjs` and run `node feedback/read.mjs keygen` to make your own keys.
+
+I keep the feedback in a private database on my computer, outside this repo. It's one file, `~/.job-search-kit/feedback.db`, and nothing in it goes online. These commands need Node.js 22.13 or newer:
+
+| Command | What it does |
+|:---|:---|
+| `node feedback/read.mjs add` | Saves every new feedback file in Downloads |
+| `node feedback/read.mjs list` | Shows who sent feedback and how far they got |
+| `node feedback/read.mjs report` | Groups every answer by question |
+| `node feedback/read.mjs export feedback.csv` | Saves a spreadsheet |
+| `node feedback/read.mjs delete 1` | Removes one person's feedback for good |
 
 </details>
 
