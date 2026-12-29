@@ -23,7 +23,7 @@ Some guardrails are built into the kit's code. Others are instructions your agen
 | **9** | **Some details never go in** | The kit doesn't need your Social Security number, ID, bank details or date of birth. If a form asks for one, the agent stops and tells you. | Instruction |
 | **10** | **Honest about AI** | The agent never answers a question about whether you used AI, and doesn't work on an application where the employer doesn't allow it. | Instruction |
 
-**About guardrail 1:** the settings file still accepts an older `apply_mode` called `submit`. Agents are told to ignore it. Leave it on `review`.
+**About guardrail 1:** the kit has no setting that lets the agent submit. It can't stop your agent from clicking the button in your browser, so keep your agent's approval prompts on.
 
 ## How leaks are prevented
 

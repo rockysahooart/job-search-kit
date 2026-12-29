@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { reader } from "@/lib/db";
 import { safe } from "@/lib/safe";
-import { getMe } from "@/lib/me";
 import { fmtDateTime, humanize } from "@/lib/format";
 import { DbError, Empty, ExternalLink, PageHeader, Section, StatusBadge } from "@/components/ui";
 
@@ -37,7 +36,6 @@ type Item = {
 
 export default async function QueuePage() {
   const sql = reader();
-  const me = await getMe();
   const [items, approved] = await Promise.all([
     safe(
       "queue",
@@ -66,16 +64,14 @@ export default async function QueuePage() {
         actions={[{ href: "/jobs?account=no&hide_applied=1", label: "Find more jobs" }]}
       >
         Postings on their way to becoming applications.{" "}
-        {me.applyMode === "submit"
-          ? "Your agent finishes the ones that need no account. A blocked one waits for you."
-          : "Each one stops before submit, so you review the filled form and press submit yourself."}
+        Each one stops before submit, so you review the filled form and press submit yourself.
       </PageHeader>
 
       <div className="notice">
         <strong>How browser-assisted completion works</strong>
         <div>
           Your agent opens the posting in your browser, fills fields from your Candidate
-          Profile and <em>approved</em> answers, and {me.applyMode === "submit" ? "submits it, as you chose in Settings" : "stops at the review page"}. Sign-ins, CAPTCHAs, EEO and
+          Profile and <em>approved</em> answers, and stops before the final button. Sign-ins, CAPTCHAs, EEO and
           legal questions are always left for you. Every step is logged to the queue&apos;s audit trail.
         </div>
       </div>

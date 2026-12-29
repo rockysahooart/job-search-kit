@@ -184,6 +184,8 @@ def _():
     need("run-feed" in run("scripts/schedule.py", "install", "--feed", "08:00", "13:00", "--at-login", "--dry-run"), "no preview")
     run("scripts/settings.py", "set", "gmail_schedule", "08:15", "17:00")
     need('"17:00"' in run("scripts/settings.py", "show"), "times were not saved")
+    need("always presses submit" in run("scripts/settings.py", "set", "apply_mode", '"submit"', ok=False), "a submit setting was accepted")
+    need("apply_mode" not in run("scripts/settings.py", "show"), "a submit setting was saved")
 
 
 if "--schedule" in sys.argv:

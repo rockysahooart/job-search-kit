@@ -49,7 +49,7 @@ export default async function SettingsPage() {
             <dt>Time zone</dt>
             <dd>{TZ}</dd>
             <dt>Applying</dt>
-            <dd>{me.applyMode === "submit" ? "Your agent submits applications that need no account" : "Your agent fills the form and you submit it"}</dd>
+            <dd>Your agent fills in the form, and you press submit</dd>
             <dt>Job feed</dt>
             <dd>{me.feedTimes.length > 0 ? `Every day at ${times(me.feedTimes)}` : "Only when you ask"}</dd>
             <dt>Gmail sync</dt>

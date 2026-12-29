@@ -17,8 +17,9 @@ from cwlib import ROOT, dollar, psql, query_json, settings, table, upsert_env
 PROFILE = ROOT / "config" / "profile.json"
 REQUIRED = ("name", "email", "city", "timezone", "role_noun", "titles")
 STORED = ("name", "email", "phone", "linkedin", "portfolio", "city", "region", "country", "home_lat", "home_lon",
-          "timezone", "role_noun", "titles", "years_experience", "apply_mode")
+          "timezone", "role_noun", "titles", "years_experience")
 
+NO_MODE = "apply_mode was removed and does nothing: the user always presses submit"
 ONLY_SAID = "Only what the user said"
 SELF_ID = "Voluntary self-identification. The user answers it."
 STANDARD_ANSWERS = [
@@ -88,8 +89,8 @@ def apply(_):
         sys.exit("config/settings.json still needs: " + ", ".join(missing))
     if not query_json(f"select 1 from pg_timezone_names where name = {lit(s['timezone'])}"):
         sys.exit(f"unknown time zone {s['timezone']!r}; use a name such as America/New_York")
-    if s.setdefault("apply_mode", "review") not in ("review", "submit"):
-        sys.exit('"apply_mode" is "review" (the user checks and submits) or "submit" (the agent submits)')
+    if "apply_mode" in s:
+        print(NO_MODE)
     prof = json.loads(PROFILE.read_text(encoding="utf-8-sig")) if PROFILE.exists() else {}
     said = prof.get("answers") or {}
     ref, pref = lit("config/settings.json"), lit("config/profile.json")
@@ -159,6 +160,8 @@ def approve(a):
 
 
 def set_one(a):
+    if a.key == "apply_mode":
+        sys.exit(NO_MODE)
     # Plain times work too, because Windows shells remove the quotes that JSON needs.
     if a.key.endswith("_schedule") and not a.value[0].startswith("["):
         value = a.value

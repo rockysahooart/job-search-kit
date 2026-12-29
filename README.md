@@ -473,7 +473,6 @@ Your agent writes these for you. Ask it to change any of them.
 | `titles` | The job titles to look for |
 | `search` | Words to avoid, places, the most years a job can ask for and how old a posting can be |
 | `work_modes` | Remote, hybrid or on-site |
-| `apply_mode` | Leave it on `review`. You press submit, and agents ignore the older `submit` value |
 | `timezone` | Your time zone, for interviews and schedules |
 | `agent_command` | The command that runs your agent on a schedule |
 

@@ -16,7 +16,6 @@ export type Me = {
   roleNoun: string;
   titles: string[];
   years: number | null;
-  applyMode: "review" | "submit";
   feedTimes: string[];
   gmailTimes: string[];
 };
@@ -42,7 +41,6 @@ export const getMe = cache(async (): Promise<Me> => {
     roleNoun: text("role_noun") ?? "candidate",
     titles: list("titles"),
     years: number("years_experience"),
-    applyMode: text("apply_mode") === "submit" ? "submit" : "review",
     feedTimes: list("feed_schedule"),
     gmailTimes: list("gmail_schedule"),
   };

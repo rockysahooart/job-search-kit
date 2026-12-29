@@ -16,7 +16,6 @@
   "work_modes": ["remote", "hybrid"],
   "role_noun": "data analyst",
   "years_experience": 3,
-  "apply_mode": "review",
   "titles": ["data analyst", "business analyst", "analytics engineer"],
   "search": {
     "titles_exclude": ["director", "head of", "vice president", "principal", "staff", "intern", "internship", "manager"],

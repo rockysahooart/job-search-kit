@@ -23,7 +23,7 @@ Check every field after filling it. Resume parsers often put text in the wrong p
 
 ## Submitting
 
-**The user presses submit, every time.** This is the kit's first guardrail, and no setting or request changes it. Older workspaces may have `apply_mode` set to `submit`. Ignore it.
+**The user presses submit, every time.** This is the kit's first guardrail, and no setting or request changes it.
 
 1. Fill in the form and stop on the last page, before the final button.
 2. Show the user the job, the resume attached, every answer, and what you left blank for them.
