@@ -118,31 +118,30 @@ Open your agent in `~/job-search` and talk to it:
 
 ## Architecture
 
-There are three parts. Your **agent** does the thinking and the browsing. The **scripts** and **database** keep the records. The **dashboard** shows them to you.
+There are three parts. Your **agent** does the thinking and the browsing. The **scripts** and **database** keep the records. You see it all on the **dashboard**.
 
 ```mermaid
-flowchart LR
+flowchart TD
   you(["You"])
   agent["Your AI agent"]
-  subgraph pc["Your computer"]
+  browser["Your browser<br/>job forms and LinkedIn"]
+  gmail["Gmail<br/>read only"]
+  boards["Public job lists<br/>Greenhouse, Lever, Ashby"]
+  subgraph pc["Workspace on your computer"]
     docs["Instructions<br/>AGENTS.md and docs"]
     scripts["Commands<br/>Python scripts"]
     db[("Database<br/>PostgreSQL")]
     dash["Dashboard<br/>localhost:4311"]
   end
-  browser["Your browser<br/>job forms and LinkedIn"]
-  gmail["Gmail<br/>read only"]
-  boards["Public job lists<br/>Greenhouse, Lever, Ashby"]
 
-  you -- "plain words" --> agent
+  you -- "ask in plain words" --> agent
+  agent -- "fills forms, reads posts" --> browser
+  agent -- "reads messages" --> gmail
   agent -- "follows" --> docs
   agent -- "runs" --> scripts
-  agent <--> browser
-  gmail --> agent
-  boards --> scripts
-  scripts <--> db
-  db --> dash
-  dash --> you
+  boards -- "new jobs" --> scripts
+  scripts -- "save records" --> db
+  db -- "shown on" --> dash
 ```
 
 The kit contains no AI of its own and has no server behind it. That is why it works with different agents: they all read the same instructions and run the same commands.
