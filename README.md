@@ -6,13 +6,15 @@ A job hunt assistant and management platform, run by your AI agent.
 
 You talk to your agent in plain words. It finds jobs, fills in applications, tailors your resume, reads your job emails and prepares you for interviews. A private dashboard on your own computer shows where everything stands and what needs you.
 
+**Your agent fills in applications. You press submit, every time.** That is the first of [10 guardrails](SECURITY.md).
+
 It works with any agent that can run commands on your computer. Filling in forms and reading LinkedIn also need browser access, and email tracking needs Gmail access.
 
 ![The dashboard's Overview page, with the next interview, a prep checklist and counts of jobs ready to apply to](docs/images/overview.png)
 
 *Every name in these screenshots is made up.*
 
-**Contents:** [Why I built this](#why-i-built-this) · [Setup](#setup) · [What it does](#what-it-does) · [Using it](#using-it) · [Architecture](#architecture) · [Settings](#settings) · [Security and privacy](#security-and-privacy) · [Limits](#limits) · [Troubleshooting](#troubleshooting)
+**Contents:** [Why I built this](#why-i-built-this) · [Setup](#setup) · [What it does](#what-it-does) · [Using it](#using-it) · [Architecture](#architecture) · [Settings](#settings) · [Security and privacy](#security-and-privacy) · [10 guardrails](SECURITY.md) · [Limits](#limits) · [Troubleshooting](#troubleshooting)
 
 ## Why I built this
 
@@ -78,7 +80,9 @@ I recommend **Claude Code**, because I built and used this with it. Other agents
 | Connect Gmail in your agent's own settings | Give it your Gmail password |
 | Keep your workspace in `~/job-search`, and open that folder each time | Put it in Desktop, Documents, iCloud or OneDrive, or upload it to a public repo |
 | Turn on disk encryption | Set this up on a shared or work computer |
-| Check your first few applications before they're sent | Approve an answer that isn't true |
+| Check every application, then press submit yourself | Approve an answer that isn't true |
+| Answer truthfully when a form asks if you used AI | Use the kit where the employer doesn't allow AI |
+| Turn off training on your data in your agent's settings | Enter a Social Security number, ID or bank details |
 | Keep your computer awake for scheduled updates | Set it up inside WSL on Windows. The Chrome extension doesn't work there |
 
 <details>
@@ -155,7 +159,7 @@ I haven't tested this skill in Microsoft Copilot. These rules come from Microsof
 |:---|:---|:---|
 | **1. Paste the prompt** | Explains what is stored, downloads the kit and checks what your computer needs | Say yes to storing your details |
 | **2. Share your resume** | Waits for your resume, reads it, installs what's missing, builds your dashboard and starts finding jobs | Give it your resume, say yes to each install and answer a few questions |
-| **3. Approve the basics** | Makes a one-page resume and drafts answers to common questions | Change or approve them, and choose who presses submit |
+| **3. Approve the basics** | Makes a one-page resume and drafts answers to common questions | Change or approve them |
 | **4. Apply together** | Shows your best three matches and fills in the form | Pick one, check it and submit |
 
 After that, you can add Gmail tracking, LinkedIn leads and scheduled updates, or skip them. You can stop at any point and ask your agent to continue later.
@@ -183,12 +187,9 @@ Many companies take applications through Greenhouse, Lever, Ashby or Workable, w
 
 It uses only facts from your profile and answers you have approved. When a required question has no approved answer, it asks you and saves what you say for next time.
 
-You choose who presses submit:
+**You press submit, every time.** The agent stops before the final button and shows you every answer. It leaves personal, legal and AI questions for you.
 
-| Mode | What happens |
-|---|---|
-| `review` (default) | The agent fills in the form and stops. You read it and submit. |
-| `submit` | The agent submits forms that need no account, with a resume you approved. |
+If an employer doesn't allow AI, the agent writes nothing and saves the job to your list. See [When AI can't be used](SECURITY.md#when-ai-cant-be-used).
 
 </details>
 
@@ -330,14 +331,12 @@ flowchart TD
   feed["Job feed, LinkedIn<br/>or a link you send"] --> fit{"Fits you, and<br/>not applied before?"}
   fit -- "no" --> skip["Skipped, with the reason"]
   fit -- "yes" --> route{"What does<br/>the form need?"}
-  route -- "an account, a CAPTCHA<br/>or an assessment" --> lead["Account Needed list<br/>for you to finish"]
+  route -- "an account, a CAPTCHA,<br/>an assessment or no AI" --> lead["Account Needed list<br/>for you to finish"]
   route -- "nothing" --> resume["Pick or tailor<br/>an approved resume"]
   resume --> fill["Fill in the form from your<br/>profile and approved answers"]
-  fill --> mode{"apply_mode"}
-  mode -- "review" --> you["You check it<br/>and submit"]
-  mode -- "submit" --> sent["The agent submits"]
+  fill --> stop["The agent stops and<br/>shows you every answer"]
+  stop --> you["You check it<br/>and press submit"]
   you --> record["Recorded with the<br/>exact resume sent"]
-  sent --> record
   record --> gmail["Gmail replies<br/>update the status"]
 ```
 
@@ -436,7 +435,8 @@ The scripts use Python's standard library, so there are no Python packages to in
 ```
 job-search-kit/
 ├── AGENTS.md             where any agent starts
-├── SKILL.md              how the agent guides setup
+├── SKILL.md              the guardrails, and how the agent guides setup
+├── SECURITY.md           the 10 guardrails, explained
 ├── microsoft-copilot/    a separate skill for Microsoft Copilot
 ├── README.md
 ├── docs/images/          screenshots for this page
@@ -473,7 +473,7 @@ Your agent writes these for you. Ask it to change any of them.
 | `titles` | The job titles to look for |
 | `search` | Words to avoid, places, the most years a job can ask for and how old a posting can be |
 | `work_modes` | Remote, hybrid or on-site |
-| `apply_mode` | Whether the agent stops before submit |
+| `apply_mode` | Leave it on `review`. You press submit, and agents ignore the older `submit` value |
 | `timezone` | Your time zone, for interviews and schedules |
 | `agent_command` | The command that runs your agent on a schedule |
 
@@ -485,7 +485,9 @@ Your agent writes these for you. Ask it to change any of them.
 
 | Important |
 |:---|
-| **Read this before you use the kit.** It is a personal project, shared as it is, with no warranty. Nobody independent has audited its security. Your workspace will hold your resume, contact details, job history and parts of your emails, and **the kit does not encrypt those files itself**. Turn on your computer's disk encryption first. Your agent also acts with the access you give it, so watch its first few applications and keep "stop before submit" on until you trust it. |
+| **Read this before you use the kit.** It is a personal project, shared as it is, with no warranty. Nobody independent has audited its security. Your workspace will hold your resume, contact details, job history and parts of your emails, and **the kit does not encrypt those files itself**. Turn on your computer's disk encryption first. Your agent also acts with the access you give it, so read what it asks to do, and check every application before you submit it. |
+
+**[Read the 10 security guardrails](SECURITY.md).** They cover what your agent can't do, how leaks are prevented, how seven agents handle safety and when AI can't be used.
 
 <details>
 <summary><b>What is encrypted, and what is not</b></summary>
@@ -550,7 +552,7 @@ I keep the feedback in a private database on my computer, outside this repo. It'
 
 - **Its provider sees what it reads.** That includes your resume, job emails and applications. The provider's privacy terms apply.
 - **Gmail is only read.** The kit keeps the sender, subject, date and a preview of up to 500 characters, plus an excerpt of up to 600 when one is needed to show the status. It does not keep whole emails.
-- **Some limits are only instructions.** The agent is told to ask before it sends or deletes anything, to leave passwords, new accounts, CAPTCHAs, assessments and legal agreements to you, and to ignore instructions hidden in emails or web pages. Nothing technical forces it to obey, so use your agent's own permission settings as well.
+- **Some limits are only instructions.** The agent is told to ask before it sends or deletes anything, to leave the final submit, passwords, new accounts, CAPTCHAs, assessments and legal agreements to you, and to ignore instructions hidden in emails or web pages. Nothing technical forces it to obey, so use your agent's own permission settings as well.
 - **The kit has no tracking** and sends nothing to its author. The only exception is feedback you choose to send from the walkthrough page.
 
 </details>
