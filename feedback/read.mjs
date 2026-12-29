@@ -4,6 +4,7 @@
 //
 //   node feedback/read.mjs keygen          make the keys, once
 //   node feedback/read.mjs <file>          show one file without saving it
+//   node feedback/read.mjs fetch           collect new feedback sent from the page
 //   node feedback/read.mjs add [<path>]    save new feedback from a file or folder (default: Downloads)
 //   node feedback/read.mjs list            everyone who has sent feedback
 //   node feedback/read.mjs show <number>   everything one person said
@@ -11,7 +12,7 @@
 //   node feedback/read.mjs export <file>   save a spreadsheet (.csv)
 //   node feedback/read.mjs delete <number> remove one person's feedback for good
 //
-// The private key and the database stay in ~/.job-search-kit, outside this repository.
+// The private key, the inbox password and the database stay in ~/.job-search-kit, outside this repository.
 // Never commit them or upload them.
 
 import { createHash } from "node:crypto";
@@ -23,6 +24,7 @@ import { open } from "../docs/setup/crypto.mjs";
 const HOME = process.env.JSK_FEEDBACK_HOME || join(homedir(), ".job-search-kit");
 const PRIVATE = join(HOME, "feedback-private-key.json");
 const DATABASE = join(HOME, "feedback.db");
+const INBOX = join(HOME, "inbox.json"); // { "url", "secret" }
 const PUBLIC = process.env.JSK_FEEDBACK_PUBLIC
   || new URL("../docs/setup/public-key.mjs", import.meta.url);
 
@@ -105,30 +107,59 @@ function candidates(path) {
     .map((f) => [f, readFileSync(f, "utf8").trim()]).filter(([, text]) => text.startsWith("JSK1."));
 }
 
+// Saves one encrypted text. Returns "added" or "had", and throws if it can't be opened.
+async function save(db, raw) {
+  const text = raw.replace(/\s+/g, "");
+  const print = createHash("sha256").update(text).digest("hex");
+  if (db.prepare("select 1 from submissions where fingerprint = ?").get(print)) return "had";
+  const data = await unseal(text);
+  db.exec("begin");
+  try {
+    const { lastInsertRowid: id } = db.prepare("insert into submissions (test_name, sent_on, fingerprint, encrypted) values (?, ?, ?, ?)").run(data.name, data.date, print, text);
+    const put = db.prepare("insert or replace into answers values (?, ?, ?, ?, ?)");
+    data.answers.forEach((a, i) => put.run(id, a.id, a.question, a.answer, i));
+    db.exec("commit");
+    console.log(`Added ${id}: ${data.name}, ${data.answers.length} answers`);
+  } catch (e) { db.exec("rollback"); throw e; }
+  return "added";
+}
+const total = (n) => {
+  console.log(`${n.added} new, ${n.had} already saved, ${n.bad} could not be opened.`);
+  return n.bad ? 1 : 0;
+};
+
 async function add(path) {
-  const db = await database(), found = candidates(path);
-  let added = 0, had = 0, bad = 0;
-  for (const [file, raw] of found) {
-    const text = raw.replace(/\s+/g, "");
-    const print = createHash("sha256").update(text).digest("hex");
-    if (db.prepare("select 1 from submissions where fingerprint = ?").get(print)) { had++; continue; }
-    try {
-      const data = await unseal(text);
-      db.exec("begin");
-      const { lastInsertRowid: id } = db.prepare("insert into submissions (test_name, sent_on, fingerprint, encrypted) values (?, ?, ?, ?)").run(data.name, data.date, print, text);
-      const put = db.prepare("insert or replace into answers values (?, ?, ?, ?, ?)");
-      data.answers.forEach((a, i) => put.run(id, a.id, a.question, a.answer, i));
-      db.exec("commit");
-      added++;
-      console.log(`Added ${id}: ${data.name}, ${data.answers.length} answers`);
-    } catch (e) {
-      if (db.isTransaction) db.exec("rollback");
-      bad++;
-      console.error(`Could not add ${basename(file)}: ${e.message}`);
-    }
+  const db = await database(), n = { added: 0, had: 0, bad: 0 };
+  for (const [file, raw] of candidates(path)) {
+    try { n[await save(db, raw)]++; } catch (e) { n.bad++; console.error(`Could not add ${basename(file)}: ${e.message}`); }
   }
-  console.log(`${added} new, ${had} already saved, ${bad} could not be opened.`);
-  return bad ? 1 : 0;
+  return total(n);
+}
+
+// Collects what people sent from the page. Each one leaves the inbox only after it is safe here.
+async function collect() {
+  if (!existsSync(INBOX)) fail(`There is no inbox set up on this computer (${INBOX}).`);
+  const { url, secret } = JSON.parse(readFileSync(INBOX, "utf8"));
+  const ask = async (query = "", method = "GET") => {
+    let answer;
+    try { answer = await fetch(url + query, { method, headers: { Authorization: `Bearer ${secret}` }, redirect: "error", signal: AbortSignal.timeout(20000) }); }
+    catch { fail("The inbox didn't answer. Check your internet connection and try again."); }
+    if (!answer.ok) fail(`The inbox refused (${answer.status}). Nothing was lost.`);
+    return answer.json();
+  };
+  const db = await database(), n = { added: 0, had: 0, bad: 0 };
+  for (const id of (await ask()).waiting) {
+    if (!/^[0-9a-f]{64}$/.test(id)) continue;
+    const { text } = await ask(`?id=${id}`);
+    try { n[await save(db, text)]++; } catch (e) {
+      const kept = join(HOME, `unopened-${id.slice(0, 12)}.txt`);
+      writeFileSync(kept, text, { mode: 0o600 });
+      n.bad++;
+      console.error(`One could not be opened, so I kept it at ${kept}: ${e.message}`);
+    }
+    await ask(`?id=${id}`, "DELETE");
+  }
+  return total(n);
 }
 
 const people = (db) => db.prepare("select * from people order by id").all();
@@ -140,6 +171,7 @@ const one = (db, id) => {
 
 const commands = {
   keygen: () => keygen(),
+  fetch: () => collect(),
   add: (path) => add(path || join(homedir(), "Downloads")),
   async list() {
     const rows = people(await database());
@@ -176,7 +208,7 @@ const commands = {
 };
 
 const [first, second] = process.argv.slice(2);
-if (!first) fail("Usage: node feedback/read.mjs add | list | show <number> | report | export <file> | delete <number> | <file>");
+if (!first) fail("Usage: node feedback/read.mjs fetch | add | list | show <number> | report | export <file> | delete <number> | <file>");
 if (Object.hasOwn(commands, first)) process.exitCode = (await commands[first](second)) || 0;
 else {
   try { print(await unseal(readFileSync(first, "utf8"))); } catch (e) { fail(`${first}: ${e.message}`); }

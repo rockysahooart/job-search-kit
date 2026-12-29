@@ -1,6 +1,7 @@
 import { seal } from "./crypto.mjs";
 import { clean, hidden, madeUpName } from "./privacy.mjs";
 import publicKey from "./public-key.mjs";
+import inbox from "./inbox.mjs";
 
 const $ = (id) => document.getElementById(id);
 const all = (find, from = document) => [...from.querySelectorAll(find)];
@@ -135,22 +136,57 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const data = contents();
   if (!data.answers.length) { error.textContent = "Answer at least one question first."; return; }
-  if (!$("checked").checked) { error.textContent = "Read what the file contains, then tick the box."; return; }
+  if (!$("checked").checked) { error.textContent = "Read what will be sent, then tick the box."; return; }
   const button = form.querySelector("button[type=submit]");
   button.disabled = true;
   try {
     sealed.value = await seal(publicKey, data);
-    status.textContent = "";
-    $("share").hidden = !navigator.canShare?.({ files: [file()] });
-    form.hidden = true;
-    done.hidden = false;
-    scrollTo(0, 0);
-    $("done-title").focus({ preventScroll: true });
   } catch {
     error.textContent = "This browser couldn't encrypt your feedback. Try an up-to-date Chrome, Edge, Firefox or Safari.";
-  } finally {
     button.disabled = false;
+    return;
   }
+  error.textContent = "Sending…";
+  const ok = await send();
+  error.textContent = "";
+  button.disabled = false;
+  finished(ok);
+});
+
+// Only the encrypted text goes out, and only from here.
+async function send() {
+  try {
+    const answer = await fetch(inbox, {
+      method: "POST", body: sealed.value, headers: { "Content-Type": "text/plain" },
+      credentials: "omit", signal: AbortSignal.timeout(20000),
+    });
+    return answer.ok;
+  } catch {
+    return false;
+  }
+}
+
+function finished(ok) {
+  if (ok) unsent = false;
+  $("done-title").textContent = ok ? "Your feedback was sent" : "Your feedback didn't send";
+  $("done-text").textContent = ok
+    ? "Thank you for helping. It was encrypted before it left your browser, and only I can open it. You can close this page."
+    : "It's encrypted and still here. Try again, or download the file and send it to me the same way you got the link to this page.";
+  $("by-hand").hidden = ok;
+  $("share").hidden = !navigator.canShare?.({ files: [file()] });
+  status.textContent = "";
+  form.hidden = true;
+  done.hidden = false;
+  scrollTo(0, 0);
+  $("done-title").focus({ preventScroll: true });
+}
+$("retry").addEventListener("click", async () => {
+  $("retry").disabled = true;
+  status.textContent = "Sending…";
+  const ok = await send();
+  $("retry").disabled = false;
+  finished(ok);
+  if (!ok) status.textContent = "It still didn't send. Download the file instead.";
 });
 
 const file = () => new File([sealed.value], `${name.toLowerCase().replaceAll(" ", "-")}.txt`, { type: "text/plain" });
@@ -177,7 +213,7 @@ $("copy").addEventListener("click", async () => {
 });
 $("edit").addEventListener("click", () => { sealed.value = ""; unsent = true; show("finish"); });
 $("clear").addEventListener("click", () => {
-  if (unsent && !confirm("You haven't downloaded your feedback yet. Clear it anyway?")) return;
+  if (unsent && !confirm("You haven't sent your feedback yet. Clear it anyway?")) return;
   try { sessionStorage.removeItem(STORE); } catch { /* nothing kept */ }
   sealed.value = "";
   $("hide").value = "";

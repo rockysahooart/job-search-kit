@@ -442,6 +442,7 @@ job-search-kit/
 ├── docs/images/          screenshots for this page
 ├── docs/setup/           the walkthrough page
 ├── feedback/             opens the feedback and keeps it in a private database
+│   └── inbox/            holds encrypted feedback until I collect it
 ├── tests/install.py      the full install test
 └── app/                  copied to ~/job-search during setup
     ├── AGENTS.md         everyday instructions
@@ -521,20 +522,22 @@ Your agent writes these for you. Ask it to change any of them.
 <summary><b>How walkthrough feedback stays private</b></summary>
 
 - **It never asks for your name.** The page makes up a test name for you.
-- **It removes personal details.** Emails, phone numbers, links, addresses, passwords and keys are taken out before you see the final version. It can't recognize every name, so check it before you encrypt.
+- **It removes personal details.** Emails, phone numbers, links, addresses, passwords and keys are taken out before you see the final version. It can't recognize every name, so check it before you send.
 - **Only I can open it.** Your browser encrypts it with a public key, using AES-256. The private key is on my computer and isn't in this repo.
-- **The page can't send anything.** Its security policy blocks every outgoing connection. It has no cookies or analytics, and you send me the file yourself.
+- **Nothing is sent until you press the button.** Your browser encrypts your feedback first, then sends only the encrypted text. The page's security policy allows that one address and blocks every other connection. It has no cookies or analytics.
+- **The inbox can't read it.** It's a [small program](feedback/inbox) on Vercel that has no key. It holds the encrypted text until I collect it, then deletes it.
 - **Your notes stay in that browser tab** until you clear them or close it.
-- **GitHub hosts the page,** so it can see that someone visited. It can't see what you write.
+- **GitHub hosts the page and Vercel runs the inbox,** so both can see your internet address, as any website can. Neither can see what you write, and the inbox doesn't save your address with your feedback.
 - **You're trusting this repo.** The code that encrypts your answers comes from here, and you can [read it](docs/setup).
 
-If you copy this kit for your own testers, delete `docs/setup/public-key.mjs` and run `node feedback/read.mjs keygen` to make your own keys.
+If you copy this kit for your own testers, delete `docs/setup/public-key.mjs` and run `node feedback/read.mjs keygen` to make your own keys. Then put `feedback/inbox` online with your own settings, and change the address in `docs/setup/inbox.mjs` and in the page's security policy. Until you do, your testers' feedback goes nowhere: my inbox refuses anything encrypted for another key.
 
-I keep the feedback in a private database on my computer, outside this repo. It's one file, `~/.job-search-kit/feedback.db`, and nothing in it goes online. These commands need Node.js 22.13 or newer:
+I keep the feedback in a private database on my computer, outside this repo. It's one file, `~/.job-search-kit/feedback.db`, and the opened feedback never goes online. These commands need Node.js 22.13 or newer:
 
 | Command | What it does |
 |:---|:---|
-| `node feedback/read.mjs add` | Saves every new feedback file in Downloads |
+| `node feedback/read.mjs fetch` | Collects new feedback sent from the page, then empties the inbox |
+| `node feedback/read.mjs add` | Saves feedback files from Downloads, if someone had to send one by hand |
 | `node feedback/read.mjs list` | Shows who sent feedback and how far they got |
 | `node feedback/read.mjs report` | Groups every answer by question |
 | `node feedback/read.mjs export feedback.csv` | Saves a spreadsheet |
@@ -548,7 +551,7 @@ I keep the feedback in a private database on my computer, outside this repo. It'
 - **Its provider sees what it reads.** That includes your resume, job emails and applications. The provider's privacy terms apply.
 - **Gmail is only read.** The kit keeps the sender, subject, date and a preview of up to 500 characters, plus an excerpt of up to 600 when one is needed to show the status. It does not keep whole emails.
 - **Some limits are only instructions.** The agent is told to ask before it sends or deletes anything, to leave passwords, new accounts, CAPTCHAs, assessments and legal agreements to you, and to ignore instructions hidden in emails or web pages. Nothing technical forces it to obey, so use your agent's own permission settings as well.
-- **The kit has no tracking** and sends nothing to its author.
+- **The kit has no tracking** and sends nothing to its author. The only exception is feedback you choose to send from the walkthrough page.
 
 </details>
 

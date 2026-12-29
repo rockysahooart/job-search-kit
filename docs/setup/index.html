@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src https://job-search-kit-inbox.vercel.app; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex">
   <meta name="color-scheme" content="light dark">
@@ -237,36 +237,39 @@ ask me for a password.</pre><button class="button" id="copy-prompt" type="button
         </section>
         <section class="step" id="send" aria-labelledby="send-title">
           <h2 id="send-title" tabindex="-1">Check and send</h2>
-          <p>This is everything your file will contain. I've taken out anything that looks like an email, phone number, link, address, password or key.</p>
+          <p>This is everything I'll receive. I've taken out anything that looks like an email, phone number, link, address, password or key.</p>
           <div class="question">
             <label for="hide">Is there a name still showing?</label>
-            <p class="hint" id="hide-hint">Type it here and I'll take it out everywhere, such as your name or an employer. Separate them with commas. What you type here isn't included in the file.</p>
+            <p class="hint" id="hide-hint">Type it here and I'll take it out everywhere, such as your name or an employer. Separate them with commas. What you type here isn't sent.</p>
             <input class="field" id="hide" type="text" autocomplete="off" spellcheck="false" aria-describedby="hide-hint">
           </div>
-          <div class="preview" id="preview" tabindex="0" role="region" aria-label="What your file will contain"></div>
+          <div class="preview" id="preview" tabindex="0" role="region" aria-label="What will be sent"></div>
           <label class="choice confirm"><input type="checkbox" id="checked"><span>I've read it, and it has no personal details</span></label>
-          <div class="actions move"><button class="button" type="submit">Encrypt my feedback</button><button class="button quiet" type="button" data-go="finish">Back</button></div>
+          <div class="actions move"><button class="button" type="submit">Encrypt and send</button><button class="button quiet" type="button" data-go="finish">Back</button></div>
           <p id="error" role="alert"></p>
         </section>
       </form>
       <section id="done" hidden aria-labelledby="done-title">
-        <h2 id="done-title" tabindex="-1">Your feedback is encrypted</h2>
-        <p>Download the file, then send it to me the same way you got the link to this page. I can't see anything until you do.</p>
-        <div class="actions">
-          <button class="button" id="share" type="button" hidden>Share the file</button>
-          <button class="button" id="download" type="button">Download the file</button>
+        <h2 id="done-title" tabindex="-1"></h2>
+        <p id="done-text"></p>
+        <div class="actions" id="by-hand">
+          <button class="button" id="retry" type="button">Try again</button>
+          <button class="button quiet" id="share" type="button" hidden>Share the file</button>
+          <button class="button quiet" id="download" type="button">Download the file</button>
           <button class="button quiet" id="copy" type="button">Copy as text</button>
+        </div>
+        <div class="actions">
           <button class="button quiet" id="edit" type="button">Change my feedback</button>
           <button class="button quiet" id="clear" type="button">Clear everything</button>
         </div>
         <p id="status" role="status"></p>
         <div class="question">
-          <label for="sealed">What the file looks like</label>
+          <label for="sealed">What it looks like encrypted</label>
           <textarea class="field sealed" id="sealed" rows="6" readonly spellcheck="false"></textarea>
         </div>
       </section>
       <footer>
-        <p>This page can't send anything. Your notes stay in this browser tab until you clear them or close it. GitHub hosts the page and can see that someone visited, but not what you write. You can <a href="https://github.com/rockysahooart/job-search-kit/tree/main/docs/setup" target="_blank" rel="noopener">read the code</a>.</p>
+        <p>Nothing is sent until you press Encrypt and send. Until then your notes stay in this browser tab. Your feedback is encrypted before it leaves, and only I have the key. GitHub hosts the page and Vercel receives the encrypted text, so both can see your internet address, as any website can, but not what you write. You can <a href="https://github.com/rockysahooart/job-search-kit/tree/main/docs/setup" target="_blank" rel="noopener">read the code</a>.</p>
       </footer>
     </div>
   </main>

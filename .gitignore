@@ -12,3 +12,4 @@ __pycache__/
 config/settings.json
 config/profile.json
 *.log
+.vercel

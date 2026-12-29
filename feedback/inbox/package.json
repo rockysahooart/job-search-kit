@@ -1,0 +1,6 @@
+{
+  "name": "job-search-kit-inbox",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@vercel/blob": "^2.3.0" }
+}

@@ -82,5 +82,47 @@ try {
   const fox = tool("list").match(/(\d+)\. Calm Fox/)[1]; tool("delete", fox);
   assert.ok(!tool("report").includes("Calm Fox") && !readFileSync(join(dir, "home", "feedback.db")).includes("drop table answers"), "deleted for good");
   if (process.platform !== "win32") assert.equal(statSync(join(dir, "home", "feedback.db")).mode & 0o777, 0o600);
+
+  // The online inbox: the same code Vercel runs, on this computer with storage in memory.
+  const { handle } = await import("../feedback/inbox/api/_inbox.mjs");
+  const { createServer } = await import("node:http");
+  const { promisify } = await import("node:util"), { execFile } = await import("node:child_process");
+  const point = (k) => Buffer.concat([Buffer.from([4]), Buffer.from(k.x, "base64url"), Buffer.from(k.y, "base64url")]);
+  const { createHash } = await import("node:crypto");
+  const kept = new Map(), page = "https://page.example", secret = "test-secret";
+  const store = { has: async (i) => kept.has(i), count: async () => kept.size, put: async (i, t) => kept.set(i, t), list: async () => [...kept.keys()], get: async (i) => kept.get(i) ?? null, remove: async (i) => kept.delete(i) };
+  const setup = { origin: page, secret, keyId: createHash("sha256").update(point(pub)).digest("hex").slice(0, 16) };
+  const call = (method, { body, headers = {}, query = "" } = {}) => handle(new Request(`https://inbox.example/api${query}`, { method, body, headers }), store, setup);
+  const post = (body, origin = page) => call("POST", { body, headers: { origin } });
+  const good = await seal(pub, person("Kind Hare 33", "Sent from the page"));
+  assert.equal((await post(good)).status, 200);
+  assert.equal((await post(good)).status, 200);
+  assert.equal(kept.size, 1, "sending twice keeps one copy");
+  assert.equal((await post(good, "https://other.example")).status, 403);
+  for (const junk of ["hello", "", "JSK1.AAAA", good.slice(0, -30), JSON.stringify(person("x", "y")), await seal(a.pub, person("x", "y")), good + "A".repeat(200000)]) {
+    assert.ok([400, 413].includes((await post(junk)).status), "only feedback encrypted for this owner gets in");
+  }
+  const held = [...kept.keys()][0];
+  for (const headers of [{}, { authorization: "Bearer wrong" }, { authorization: "Bearer undefined" }]) for (const [m, query] of [["GET", ""], ["GET", `?id=${held}`], ["DELETE", `?id=${held}`]]) {
+    assert.equal((await call(m, { headers, query })).status, 401, "nobody else can list, read or remove feedback");
+  }
+  assert.equal((await handle(new Request("https://inbox.example/api", { headers: { authorization: "Bearer undefined" } }), store, { ...setup, secret: undefined })).status, 401);
+  assert.equal((await call("GET", { query: "?id=../x", headers: { authorization: `Bearer ${secret}` } })).status, 400);
+  const full = { ...store, has: async () => false, count: async () => 500 };
+  assert.equal((await handle(new Request("https://inbox.example/api", { method: "POST", body: good, headers: { origin: page } }), full, setup)).status, 503);
+  const server = createServer(async (q, r) => {
+    const s = await handle(new Request(`http://localhost${q.url}`, { method: q.method, headers: { authorization: q.headers.authorization ?? "" } }), store, setup);
+    r.writeHead(s.status).end(await s.text());
+  }).listen(0, "127.0.0.1");
+  await new Promise((r) => server.once("listening", r));
+  try {
+    writeFileSync(join(dir, "home", "inbox.json"), JSON.stringify({ url: `http://127.0.0.1:${server.address().port}/api`, secret }));
+    const collect = async () => (await promisify(execFile)(process.execPath, ["feedback/read.mjs", "fetch"], { env })).stdout;
+    assert.match(await collect(), /Kind Hare 33[\s\S]*1 new/);
+    assert.equal(kept.size, 0, "it leaves the inbox once it is saved");
+    assert.match(await collect(), /0 new, 0 already saved/);
+    assert.ok(tool("report").includes("Sent from the page"));
+  } finally { server.close(); }
+  console.log("Inbox checks passed.");
   console.log("Results database checks passed.");
 } finally { rmSync(dir, { recursive: true, force: true }); }
