@@ -19,6 +19,8 @@ python3 scripts/cw.py interviews
 python3 scripts/gmail_sync.py status
 ```
 
+On Windows, type `python` instead of `python3` in every command here and in `docs/`. The rest is the same on Mac, Windows and Linux.
+
 If the last Gmail sync is more than a day old, run one (`docs/gmail-sync.md`). Then say what matters most: an interview, a reply that needs an answer, or how many jobs are ready to apply to.
 
 ## Rules

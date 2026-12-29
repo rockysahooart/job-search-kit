@@ -5,7 +5,7 @@
                                   [--posting ID] [--note "what changed"]
   python3 scripts/resume.py letter LABEL BODY.txt      # paragraphs separated by blank lines
 
-`build` writes resumes/LABEL.pdf and resumes/LABEL.txt. With --iteration it also stores them as a
+`build` writes a PDF and its text to resumes/LABEL/. With --iteration it also stores them as a
 new version (cw.py new-version), so the exact file sent to each company is kept. An existing label
 is never overwritten.
 
@@ -19,14 +19,16 @@ A spec tailors the base resume to one job. Every field is optional:
 
 Only state facts that are in the profile. Needs Google Chrome, Chromium or Microsoft Edge to print.
 """
-import argparse, html, json, platform, re, shutil, subprocess, sys, tempfile
+import argparse, html, json, os, platform, re, shutil, subprocess, sys, tempfile, unicodedata
 from datetime import date
 from pathlib import Path
-from cwlib import ROOT, settings
+from cwlib import ROOT, relative, settings
 
 OUT = ROOT / "resumes"
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
-BROWSERS = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium",
+PROGRAMS = [os.environ[k] for k in ("ProgramFiles", "ProgramFiles(x86)", "LocalAppData") if os.environ.get(k)]
+BROWSERS = [os.path.join(p, *b) for b in (("Google", "Chrome", "Application", "chrome.exe"), ("Chromium", "Application", "chrome.exe"),
+                                          ("Microsoft", "Edge", "Application", "msedge.exe")) for p in PROGRAMS] + ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium",
             "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
             "google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge"]
 e = html.escape
@@ -121,20 +123,26 @@ def print_pdf(title, body, pdf, script=""):
     doc = (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{e(title)}</title><style>{CSS}</style></head>'
            f'<body><main id="c">{body}</main><script>{script}</script></body></html>')
     flags = ["--headless=new", "--disable-gpu", "--no-first-run"]
-    with tempfile.TemporaryDirectory() as tmp:
+    # Inside the workspace, because Chromium from Ubuntu's app store cannot read the system's temporary folder.
+    (ROOT / "data").mkdir(exist_ok=True)
+    tmp = tempfile.mkdtemp(prefix="print-", dir=ROOT / "data")
+    try:
         page = Path(tmp) / "page.html"
         page.write_text(doc, encoding="utf-8")
         exe, prof = browser(), f"--user-data-dir={tmp}/profile"
         subprocess.run([exe, *flags, prof, "--no-pdf-header-footer", f"--print-to-pdf={pdf}", page.as_uri()], check=True, capture_output=True, timeout=90)
-        dom = subprocess.run([exe, *flags, prof, "--dump-dom", page.as_uri()], capture_output=True, text=True, timeout=90).stdout
+        dom = subprocess.run([exe, *flags, prof, "--dump-dom", page.as_uri()], capture_output=True, timeout=90).stdout.decode("utf-8", "replace")
+    finally:  # Windows can hold the browser's files for a moment; leaving them behind is harmless
+        shutil.rmtree(tmp, ignore_errors=True)
     m = re.search(r'data-fit="([^"]*)"', dom)
     return m.group(1) if m else "unknown"
 
 
 def pdf_text(pdf):
     """(pages, text) as a resume scanner would read them; text is None without a reader."""
-    if shutil.which("pdftotext"):
-        t = subprocess.run(["pdftotext", "-layout", str(pdf), "-"], capture_output=True, text=True).stdout
+    reader = shutil.which("pdftotext") or next((r for p in PROGRAMS if os.path.exists(r := os.path.join(p, "Git", "mingw64", "bin", "pdftotext.exe"))), None)
+    if reader:  # Git for Windows brings its own copy
+        t = subprocess.run([reader, "-layout", "-enc", "UTF-8", str(pdf), "-"], capture_output=True).stdout.decode("utf-8", "replace").replace("\r\n", "\n")
         return t.count("\f"), t.replace("\f", "\n")
     if platform.system() == "Darwin":
         js = ("ObjC.import('PDFKit');function run(a){const d=$.PDFDocument.alloc.initWithURL($.NSURL.fileURLWithPath(a[0]));"
@@ -146,6 +154,13 @@ def pdf_text(pdf):
     return len(re.findall(rb"/Type\s*/Page\b(?!s)", pdf.read_bytes())), None
 
 
+def plain(name):
+    """A file name every system accepts: Zoë Łukasz becomes Zoe_Lukasz."""
+    name = name.translate(str.maketrans({"ł": "l", "Ł": "L", "ø": "o", "Ø": "O", "đ": "d", "Đ": "D", "ß": "ss", "æ": "ae", "Æ": "AE", "œ": "oe", "Œ": "OE", "ı": "i"}))
+    name = "".join(c for c in unicodedata.normalize("NFKD", name) if not unicodedata.combining(c))
+    return re.sub(r"[^A-Za-z0-9]+", "_", name).strip("_") or "My"
+
+
 def safe_label(s):
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}", s):
         sys.exit("a label uses letters, numbers, dots, dashes and underscores")
@@ -153,13 +168,13 @@ def safe_label(s):
 
 
 def build(a):
-    me, prof = settings(), json.loads((ROOT / "config" / "profile.json").read_text())
-    spec = json.loads(Path(a.spec).read_text()) if a.spec else {}
+    me, prof = settings(), json.loads((ROOT / "config" / "profile.json").read_text(encoding="utf-8-sig"))
+    spec = json.loads(Path(a.spec).read_text(encoding="utf-8-sig")) if a.spec else {}
     folder = OUT / safe_label(a.label)
     if folder.exists():
         sys.exit(f"resumes/{a.label} already exists. Versions are never overwritten; use a new label.")
     folder.mkdir(parents=True)
-    pdf = folder / (safe_label(spec.get("file_name") or re.sub(r"[^A-Za-z0-9]+", "_", me["name"]) + "_Resume") + ".pdf")
+    pdf = folder / (safe_label(spec.get("file_name") or plain(me["name"]) + "_Resume") + ".pdf")
     fit = print_pdf(f"{me['name']} Resume", resume_html(me, prof, spec), pdf, FIT)
     pages, text = pdf_text(pdf)
     problems = []
@@ -174,7 +189,7 @@ def build(a):
     txt = pdf.with_suffix(".txt")
     txt.write_text(text if text is not None else re.sub(r"<[^>]+>", "\n", resume_html(me, prof, spec)), encoding="utf-8")
     (folder / "spec.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n")
-    print(f"{pdf.relative_to(ROOT)}: one page at {fit}" + ("" if text is not None else " (text not checked: install pdftotext)"))
+    print(f"{relative(pdf)}: one page at {fit}" + ("" if text is not None else " (text not checked: install pdftotext)"))
     if a.iteration:
         cmd = [sys.executable, str(ROOT / "scripts" / "cw.py"), "new-version", a.iteration, a.label, "--pdf", str(pdf), "--txt", str(txt)]
         for flag, v in (("--parent", a.parent), ("--posting", a.posting), ("--note", a.note)):
@@ -196,7 +211,7 @@ def letter(a):
     folder.mkdir(parents=True, exist_ok=True)
     pdf = folder / f"{safe_label(a.label)}.pdf"
     print_pdf(f"{me['name']} Cover Letter", body, pdf, FIT)
-    print(f"{pdf.relative_to(ROOT)}: {pdf_text(pdf)[0]} page(s)")
+    print(f"{relative(pdf)}: {pdf_text(pdf)[0]} page(s)")
 
 
 def main():

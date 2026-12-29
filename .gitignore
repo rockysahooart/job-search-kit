@@ -5,8 +5,10 @@
 node_modules/
 .next/
 __pycache__/
-data/
-resumes/
+/data/
+/app/data/
+/resumes/
+/app/resumes/
 config/settings.json
 config/profile.json
 *.log

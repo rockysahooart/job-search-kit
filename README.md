@@ -10,7 +10,7 @@ It works with any agent that can run commands on your computer. Filling in forms
 
 *Every name in these screenshots is made up.*
 
-**Contents:** [Setup](#setup) · [What it does](#what-it-does) · [Using it](#using-it) · [Architecture](#architecture) · [Settings](#settings) · [Your information](#your-information) · [Limits](#limits) · [Troubleshooting](#troubleshooting)
+**Contents:** [Setup](#setup) · [What it does](#what-it-does) · [Using it](#using-it) · [Architecture](#architecture) · [Settings](#settings) · [Security and privacy](#security-and-privacy) · [Limits](#limits) · [Troubleshooting](#troubleshooting)
 
 ## Setup
 
@@ -46,9 +46,11 @@ The agent will:
 7. help you connect Gmail and your browser
 8. fill the job feed and set up a schedule
 
-You need a Mac or Linux computer with Python 3.9+, PostgreSQL 14+, Node.js 20+ and Chrome, Chromium or Microsoft Edge. The agent checks for these and offers to install what is missing.
+It works on Mac, Windows and Linux. You need Python 3.9+, PostgreSQL 14+, Node.js 20+ and Chrome, Chromium or Microsoft Edge. The agent checks for these and offers to install what is missing.
 
 </details>
+
+> **Before you start:** your workspace will hold personal information that the kit does not encrypt. Turn on disk encryption, and read [Security and privacy](#security-and-privacy).
 
 ## What it does
 
@@ -205,7 +207,7 @@ The apply link gives the first answer about accounts. Known sites are sorted at 
 
 Running an update twice is safe. Messages, jobs and applications that are already saved are matched instead of added again. If a Gmail sync fails partway, the next one reads the same period again.
 
-On a Mac, `schedule.py` uses the system scheduler. On Linux it prints the lines to add to `cron`. If your agent has its own scheduler, it can run [`app/docs/scheduled-update.md`](app/docs/scheduled-update.md) directly.
+`schedule.py` uses the scheduler your computer already has: launchd on a Mac, Task Scheduler on Windows and cron on Linux. If your agent has its own scheduler, it can run [`app/docs/scheduled-update.md`](app/docs/scheduled-update.md) directly.
 
 ### The database
 
@@ -305,17 +307,59 @@ Your agent writes these for you. Ask it to change any of them.
 
 [`settings.example.json`](app/config/settings.example.json) and [`profile.example.json`](app/config/profile.example.json) show the full format.
 
-## Your information
+## Security and privacy
 
-**What stays on your computer.** Your profile, resumes, applications and database live in your workspace folder. The database and dashboard accept connections only from your computer. The kit has no tracking.
+> [!IMPORTANT]
+> **Read this before you use the kit.** It is a personal project, shared as it is, with no warranty. Nobody independent has audited its security. Your workspace will hold your resume, contact details, job history and parts of your emails, and **the kit does not encrypt those files itself**. Turn on your computer's disk encryption first. Your agent also acts with the access you give it, so watch its first few applications and keep "stop before submit" on until you trust it.
 
-**What your agent's provider sees.** Your agent reads your resume, emails and job details to do its work, so its provider's privacy terms apply to those.
+### What is encrypted, and what is not
 
-**What is kept from Gmail.** Message details, a short preview and brief quotes that show the status. Whole emails are not stored.
+| Where your information is | Protection |
+|---|---|
+| **Files on your computer:** database, resumes, settings, backups | **Not encrypted by the kit.** They rely on your disk encryption: FileVault on a Mac, BitLocker or Device Encryption on Windows, LUKS on Linux. |
+| **Between the scripts, database and dashboard on your computer** | Not encrypted, because it never leaves your computer. The database and dashboard listen only on `127.0.0.1`, which other devices can't reach. |
+| **Database passwords** | Random, 32 bytes each. The database keeps only salted SCRAM-SHA-256 hashes. The scripts need the real ones, so they are in `.env` as plain text. |
+| **Your dashboard password, if you set one** | Never stored. Only a salted PBKDF2-SHA-256 hash is kept, made with 210,000 rounds. |
+| **Your sign-in session** | A signed cookie (HMAC-SHA-256) that page scripts can't read. It lasts 30 days. A new password signs every device out. |
+| **Job boards** | Read over HTTPS. |
+| **Gmail, LinkedIn and job forms** | Your agent and browser handle these connections. The kit never receives those passwords. |
+| **Cloud mode, if you turn it on** | The dashboard uses HTTPS and the database connection uses TLS. [Supabase says](https://supabase.com/security) it encrypts stored data with AES-256, and [Vercel says](https://vercel.com/docs/environment-variables) it encrypts stored settings. The kit does not check the database server's certificate, so this connection is weaker against someone who can intercept the network. |
 
-**What only you do.** Your agent is told never to type passwords, create accounts, pass CAPTCHAs, take assessments or sign legal agreements. It asks before it sends a message or an email.
+### How access is limited
 
-These last rules are instructions your agent follows. How strictly it does depends on the agent, so watch the first few applications.
+- **Other devices** can't open the local dashboard or database.
+- **Other accounts on your computer** can't open the workspace folder: setup makes it private on Mac and Linux, and Windows protects your user folder. They could still open the dashboard while it is running, so set a password on a shared computer.
+- **Other websites** can't use the dashboard. It rejects changes that don't come from its own pages, and browsers are told not to load outside scripts or show it inside another site.
+- **The dashboard** has a read-only database role, plus two small functions that tick off a prep step or a phone call.
+- **The scripts** can't delete applications or change past events. The database refuses.
+- **Online,** the dashboard stays closed until you set a password.
+- **Git** ignores your settings, profile, resumes, database and passwords, so they aren't uploaded by accident.
+
+`tests/test_security.py` checks the database permissions. Setup runs it, and you can run it again at any time.
+
+### What your agent can see and do
+
+- **Its provider sees what it reads.** That includes your resume, job emails and applications. The provider's privacy terms apply.
+- **Gmail is only read.** The kit keeps the sender, subject, date and a preview of up to 500 characters, plus an excerpt of up to 600 when one is needed to show the status. It does not keep whole emails.
+- **Some limits are only instructions.** The agent is told to ask before it sends or deletes anything, to leave passwords, new accounts, CAPTCHAs, assessments and legal agreements to you, and to ignore instructions hidden in emails or web pages. Nothing technical forces it to obey, so use your agent's own permission settings as well.
+- **The kit has no tracking** and sends nothing to its author.
+
+### What this does not protect against
+
+- Malware, or any program running under your account. It can read what you can read.
+- Someone using your computer while it is unlocked.
+- A lost or stolen computer without disk encryption.
+- Copies you make. Backups in `data/backups` are not encrypted, so be careful where you put them.
+- Mistakes by your agent, including a wrong answer on a form.
+
+### Keep yourself safe
+
+1. Turn on disk encryption and a screen lock.
+2. Keep the workspace out of iCloud, OneDrive, Dropbox and public repositories.
+3. Never put passwords, government ID numbers or bank details in the workspace. The kit doesn't need them.
+4. To remove everything, run `python3 scripts/schedule.py remove` and `python3 scripts/workspace.py stop`, then delete the workspace folder. In cloud mode, delete the Supabase and Vercel projects too.
+
+Found a security problem? [Open an issue](https://github.com/rockysahooart/job-search-kit/issues) that says you found one, without details or personal information.
 
 ## Limits
 
@@ -327,6 +371,8 @@ These last rules are instructions your agent follows. How strictly it does depen
 - **Phone access** needs the optional [cloud mode](app/docs/cloud.md), which puts the dashboard online behind a password. Those steps haven't been tested from a clean start.
 
 ## Troubleshooting
+
+On Windows, type `python` instead of `python3`.
 
 | Problem | Try |
 |---|---|

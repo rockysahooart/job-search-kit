@@ -90,7 +90,7 @@ def apply(_):
         sys.exit(f"unknown time zone {s['timezone']!r}; use a name such as America/New_York")
     if s.setdefault("apply_mode", "review") not in ("review", "submit"):
         sys.exit('"apply_mode" is "review" (the user checks and submits) or "submit" (the agent submits)')
-    prof = json.loads(PROFILE.read_text()) if PROFILE.exists() else {}
+    prof = json.loads(PROFILE.read_text(encoding="utf-8-sig")) if PROFILE.exists() else {}
     said = prof.get("answers") or {}
     ref, pref = lit("config/settings.json"), lit("config/profile.json")
 
@@ -159,7 +159,12 @@ def approve(a):
 
 
 def set_one(a):
-    psql(store(a.key, json.loads(a.value)), role="app")
+    # Plain times work too, because Windows shells remove the quotes that JSON needs.
+    if a.key.endswith("_schedule") and not a.value[0].startswith("["):
+        value = a.value
+    else:
+        value = json.loads(" ".join(a.value))
+    psql(store(a.key, value), role="app")
     print(f"{a.key} saved")
 
 
@@ -173,7 +178,7 @@ def main():
     s.add_parser("apply").set_defaults(f=apply)
     x = s.add_parser("approve")
     x.add_argument("keys", nargs="+"); x.add_argument("--note", required=True, help="the user's words"); x.set_defaults(f=approve)
-    x = s.add_parser("set"); x.add_argument("key"); x.add_argument("value"); x.set_defaults(f=set_one)
+    x = s.add_parser("set"); x.add_argument("key"); x.add_argument("value", nargs="+"); x.set_defaults(f=set_one)
     s.add_parser("show").set_defaults(f=show)
     a = p.parse_args()
     a.f(a)

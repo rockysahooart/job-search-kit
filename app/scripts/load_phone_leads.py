@@ -27,7 +27,7 @@ def lit(v):
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    rows = json.load(open(sys.argv[1], encoding="utf-8"))
+    rows = json.load(open(sys.argv[1], encoding="utf-8-sig"))
     me = cwlib.settings()
     home = (me.get("city") or "").lower()
     near = [t.lower() for t in (me.get("search") or {}).get("home_terms", [])]

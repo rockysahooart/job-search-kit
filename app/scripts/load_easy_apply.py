@@ -21,7 +21,7 @@ def lit(v):
 
 
 def main(path):
-    rows = json.load(open(path))
+    rows = json.load(open(path, encoding="utf-8-sig"))
     if not rows:
         print("no rows")
         return

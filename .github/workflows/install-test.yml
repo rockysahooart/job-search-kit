@@ -1,0 +1,46 @@
+# Installs the kit with made-up data on each system and tries every main part.
+name: install test
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: PostgreSQL's programs (Windows, the documented command)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Get-ChildItem "C:\Program Files\PostgreSQL" -ErrorAction SilentlyContinue | Select-Object Name
+          winget install PostgreSQL.PostgreSQL.16 --override "--mode unattended --unattendedmodeui none --extract-only 1" --accept-source-agreements --accept-package-agreements --disable-interactivity
+          Get-Service *postgres* | Format-Table Name, Status
+          Test-Path "C:\Program Files\PostgreSQL\16\bin\initdb.exe"
+        continue-on-error: true
+      - name: PostgreSQL (Mac)
+        if: runner.os == 'macOS'
+        run: brew list postgresql@16 >/dev/null 2>&1 || brew install --quiet postgresql@16
+      - name: PostgreSQL and the PDF reader (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql poppler-utils cron
+      - name: Install and try everything
+        run: python tests/install.py --schedule

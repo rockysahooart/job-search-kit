@@ -135,7 +135,7 @@ def years_required(text):
 
 def load_config():
     """Boards from config/discovery.json, everything about the user from config/settings.json."""
-    cfg, me = json.loads(CONFIG.read_text()), cwlib.settings()
+    cfg, me = json.loads(CONFIG.read_text(encoding="utf-8-sig")), cwlib.settings()
     rules = me.get("search") or {}
     mine = [t.lower() for t in (rules.get("country_terms") or []) + (rules.get("home_terms") or [])]
     if not me.get("titles"):

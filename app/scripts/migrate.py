@@ -47,7 +47,8 @@ def main():
         return
     for f, v, sha in pending:
         # one transaction per file, recorded in the same transaction
-        sql = f"begin;\n\\i '{f}'\ninsert into career.schema_migrations(version, sha256) values ('{v}', '{sha}');\ncommit;\n"
+        body = f.read_text(encoding="utf-8")
+        sql = f"begin;\n{body}\ninsert into career.schema_migrations(version, sha256) values ('{v}', '{sha}');\ncommit;\n"
         psql(sql, role="owner")
         print(f"applied  {f.name}")
     if not pending:

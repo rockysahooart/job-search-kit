@@ -5,8 +5,8 @@
 # the person using it: settings, profile, resumes, database, synced mail
 config/settings.json
 config/profile.json
-resumes/
-data/
+/resumes/
+/data/
 *.log
 __pycache__/
 node_modules/

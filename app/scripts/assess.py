@@ -61,7 +61,7 @@ COLS = ("industry", "seniority", "platform", "eligibility", "relevant_qualificat
 
 
 def load(a):
-    items = json.loads(Path(a.file).read_text())
+    items = json.loads(Path(a.file).read_text(encoding="utf-8-sig"))
     for it in items:
         pid = it.get("id")
         if not pid and it.get("url"):

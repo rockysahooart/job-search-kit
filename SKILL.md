@@ -24,13 +24,41 @@ git clone https://github.com/rockysahooart/job-search-kit ~/job-search-kit
 
 If you load skills from a folder of your own, clone it there instead, so it is there next time. If the folder already exists, run `git pull` in it instead. That folder is `<this folder>` below.
 
-For the workspace, use `~/job-search` unless the user prefers another place. Avoid Documents, Desktop and iCloud folders on a Mac, because scheduled updates can't read them. Never copy over an existing workspace.
+For the workspace, use `~/job-search` unless the user prefers another place. Avoid Documents, Desktop and iCloud folders on a Mac, because scheduled updates can't read them, and OneDrive folders on Windows. The path can't contain an apostrophe. Never copy over an existing workspace.
 
 ```bash
 mkdir -p ~/job-search && cp -R <this folder>/app/. ~/job-search/ && cd ~/job-search
 ```
 
-**2. Check the computer.** `python3 scripts/setup.py check` lists what is missing. It needs macOS or Linux, Python 3.9+, PostgreSQL 14+, Node.js 20+, and Chrome, Chromium or Edge. Ask before installing anything.
+On Windows, in PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\job-search" | Out-Null
+Copy-Item "<this folder>\app\*" "$HOME\job-search" -Recurse -Force
+Set-Location "$HOME\job-search"
+```
+
+The remaining commands are the same on every system, except that Windows says `python` instead of `python3`.
+
+**2. Check the computer.** `python3 scripts/setup.py check` lists what is missing. It works on Mac, Windows and Linux, and needs Python 3.9+, PostgreSQL 14+, Node.js 20+, and Chrome, Chromium or Edge. Ask before installing anything.
+
+| | Mac (Homebrew) | Windows (winget) | Linux (Debian or Ubuntu) |
+|---|---|---|---|
+| Python | `brew install python` | `winget install Python.Python.3.13` | `sudo apt install python3` |
+| PostgreSQL | `brew install postgresql@16` | see below | `sudo apt install postgresql` |
+| Node.js | `brew install node` | `winget install OpenJS.NodeJS.LTS` | nodejs.org, because apt can be too old |
+| Browser | Chrome | Edge is already there | Chrome or Chromium |
+| PDF text check | built in | comes with Git | `sudo apt install poppler-utils` |
+
+On Windows, install only PostgreSQL's programs. The normal installer also starts a second database with a password everyone knows, and this kit doesn't use it:
+
+```powershell
+winget install PostgreSQL.PostgreSQL.16 --override "--mode unattended --unattendedmodeui none --extract-only 1"
+```
+
+Open a new terminal after installing on Windows, so it can find the new programs.
+
+Then tell the user, in your own words: the workspace holds their resume, contact details and parts of their emails, the kit does not encrypt those files, and you will be able to read them. Suggest turning on FileVault, BitLocker or LUKS if it is off. Never turn it on for them. "Security and privacy" in `README.md` has the details.
 
 **3. Learn about the person.** Copy `config/settings.example.json` to `config/settings.json` and `config/profile.example.json` to `config/profile.json`. Replace every example value. Ask for their current resume and take the work history from it, word for word where you can. Then ask for:
 
@@ -68,7 +96,7 @@ Open http://localhost:4311 for them.
 **11. Schedule updates.** Ask which times suit them.
 
 - Job feed: `python3 scripts/schedule.py install --feed 08:00 13:00 --at-login`
-- Gmail, interviews and leads need an agent. If yours has a scheduler, give it `docs/scheduled-update.md` as the prompt, with the workspace as its folder, and record the times: `python3 scripts/settings.py set gmail_schedule '["08:15", "17:00"]'`. If it has a command line instead, put that in `agent_command` and add `--sync 08:15 17:00`.
+- Gmail, interviews and leads need an agent. If yours has a scheduler, give it `docs/scheduled-update.md` as the prompt, with the workspace as its folder, and record the times: `python3 scripts/settings.py set gmail_schedule 08:15 17:00`. If it has a command line instead, put that in `agent_command` and add `--sync 08:15 17:00`.
 
 **12. Start.** Run `python3 scripts/cw.py to-apply`, show the best few, and offer to begin.
 

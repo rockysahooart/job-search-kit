@@ -46,7 +46,7 @@ Everything else
 import argparse, hashlib, json, sys
 from datetime import date
 from pathlib import Path
-from cwlib import ROOT, dollar, psql, query_json, table
+from cwlib import ROOT, dollar, relative, psql, query_json, table
 
 J = False
 
@@ -141,7 +141,7 @@ def resume_label(value):
     """Accept a version label (base-v1) or the resume's file path (resumes/....pdf)."""
     if not value or "/" not in value and not value.lower().endswith(".pdf"):
         return value
-    rel = value.replace(str(ROOT) + "/", "")
+    rel = relative(value)
     hit = query_json(f"select label, status::text as status from career.resume_versions where file_pdf = {q(rel)} order by id desc limit 1")
     if not hit:
         sys.exit(f"no resume version registered for {rel}; register it with cw.py new-version")
@@ -255,7 +255,7 @@ def c_new_version(a):
         sys.exit(f"{a.label} already exists. Versions are never overwritten; use a new label.")
     if a.parent and not query_json(f"select 1 from career.resume_versions where label = {q(a.parent)}"):
         sys.exit(f"no version called {a.parent}")
-    rel = lambda f: f and f.replace(str(ROOT) + "/", "")
+    rel = lambda f: f and relative(f)
     psql(f"""insert into career.resume_versions (iteration_code, label, kind, parent_version_id, job_posting_id,
                file_pdf, file_docx, file_txt, change_note, status)
              values ({q(a.iteration)}, {q(a.label)}, {q('tailored' if a.posting else 'base')},
@@ -384,12 +384,12 @@ def interview_sets(a):
     if a.join_url and not a.join_url.startswith("https://"):
         sys.exit("--join-url must start with https://")
     if a.prep_file:
-        items = json.loads(Path(a.prep_file).read_text())
+        items = json.loads(Path(a.prep_file).read_text(encoding="utf-8-sig"))
         if not isinstance(items, list) or not all(isinstance(i, dict) and i.get("text") for i in items):
             sys.exit('the prep file is a list of {"text": "...", "href": "optional link"}')
         out["prep"] = dollar(json.dumps(items, ensure_ascii=False)) + "::jsonb"
     if a.study_file:
-        study = json.loads(Path(a.study_file).read_text())
+        study = json.loads(Path(a.study_file).read_text(encoding="utf-8-sig"))
         if not isinstance(study, dict) or not (study.get("questions") or study.get("terms")):
             sys.exit('the study file is an object with "questions" and "terms" (see docs/interviews.md)')
         out["study"] = dollar(json.dumps(study, ensure_ascii=False)) + "::jsonb"

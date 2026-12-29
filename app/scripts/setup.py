@@ -20,7 +20,13 @@ PGDATA = ROOT / "data" / "postgres"
 TMPL = ROOT / "supabase" / "bootstrap.sql.tmpl"
 ROLES = {"career_owner": "CAREER_OWNER_PASSWORD", "career_app": "CAREER_APP_PASSWORD",
          "career_reader": "CAREER_READER_PASSWORD"}
-PG_DIRS = ["/opt/homebrew/opt", "/usr/local/opt", "/usr/lib/postgresql", "/Applications/Postgres.app/Contents/Versions"]
+WINDOWS = os.name == "nt"
+EXE = ".exe" if WINDOWS else ""
+PG_DIRS = (["/opt/homebrew/opt", "/usr/local/opt", "/usr/lib/postgresql", "/Applications/Postgres.app/Contents/Versions"] if not WINDOWS
+           else [os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "PostgreSQL"),
+                 os.path.join(os.path.expanduser("~"), "scoop", "apps", "postgresql")])
+INSTALL = {"Darwin": ("brew install postgresql@16", "brew install node"),
+           "Windows": ('winget install PostgreSQL.PostgreSQL.16 --override "--mode unattended --unattendedmodeui none --extract-only 1"', "winget install OpenJS.NodeJS.LTS")}
 
 
 def read_env(path=ENV):
@@ -38,7 +44,7 @@ def pg_bin():
     found = []
     for base in PG_DIRS:
         for p in Path(base).glob("*/bin") if Path(base).is_dir() else []:
-            if all((p / x).exists() for x in ("initdb", "pg_ctl", "psql")):
+            if all((p / (x + EXE)).exists() for x in ("initdb", "pg_ctl", "psql")):
                 found.append(p.resolve())
     if shutil.which("initdb"):
         found.append(Path(shutil.which("initdb")).resolve().parent)
@@ -61,17 +67,25 @@ def node_ok():
     return v if int(v.lstrip("v").split(".")[0]) >= 20 else None
 
 
+def folder_ok():
+    if "'" in str(ROOT) or '"' in str(ROOT):
+        sys.exit(f"The dashboard cannot be built in a folder with a quote mark in its path:\n  {ROOT}\nMove the workspace somewhere else and run this again.")
+    if not WINDOWS:
+        ROOT.chmod(0o700)  # other accounts on this computer cannot look inside
+
+
 def check(_=None):
+    folder_ok()
     pg, node = pg_bin(), node_ok()
-    mac = platform.system() == "Darwin"
+    get_pg, get_node = INSTALL.get(platform.system(), ("sudo apt install postgresql", "https://nodejs.org"))
     print(f"Python      {platform.python_version()}")
-    print(f"PostgreSQL  {pg or 'MISSING (' + ('brew install postgresql@16' if mac else 'sudo apt install postgresql') + ')'}")
-    print(f"Node.js     {node or 'MISSING or older than 20 (' + ('brew install node' if mac else 'https://nodejs.org') + ')'}")
+    print(f"PostgreSQL  {pg or 'MISSING (' + get_pg + ')'}")
+    print(f"Node.js     {node or 'MISSING or older than 20 (' + get_node + ')'}")
     print(f"Database    {'created' if (PGDATA / 'PG_VERSION').exists() else 'not created yet'}")
     print(f"Settings    {'found' if cwlib.SETTINGS.exists() else 'config/settings.json not written yet'}")
     print(f"Dashboard   {'built' if (ROOT / 'web' / '.next' / 'BUILD_ID').exists() else 'not built yet'}")
-    if platform.system() == "Windows":
-        print("Windows: run this inside WSL (Ubuntu).")
+    if WINDOWS and not (pg and node):
+        print("After installing, open a new terminal so Windows can find the programs.")
     return 0 if pg and node else 1
 
 
@@ -110,6 +124,7 @@ def web_env(e):
 
 
 def local(a):
+    folder_ok()
     bindir = pg_bin()
     if not bindir:
         check()
@@ -134,7 +149,7 @@ def local(a):
                     "unix_socket_directories = ''\nmax_connections = 30\n")
         upsert_env(ENV, {"CAREER_DB_HOST": "127.0.0.1", "CAREER_DB_PORT": str(a.port), "CAREER_DB_NAME": "postgres",
                          "CAREER_DB_SSL": "disable", "CAREER_DB_USER_SUFFIX": "", "CAREER_PG_BIN": str(bindir),
-                         "CAREER_PSQL": str(bindir / "psql"), "CAREER_SUPERUSER_PASSWORD": super_pw})
+                         "CAREER_PSQL": str(bindir / ("psql" + EXE)), "CAREER_SUPERUSER_PASSWORD": super_pw})
         print("private database created in data/postgres")
     import workspace
     workspace.start_db()
@@ -187,6 +202,7 @@ def password(_):
 
 
 def web(_):
+    folder_ok()
     npm = shutil.which("npm")
     if not npm:
         sys.exit("npm is missing; install Node.js 20 or newer")
@@ -194,6 +210,7 @@ def web(_):
     for cmd in (["ci", "--no-audit", "--no-fund"], ["run", "build"]):
         print("npm " + " ".join(cmd))
         subprocess.run([npm, *cmd], cwd=ROOT / "web", check=True, env=env)
+    upsert_env(ENV, {"CAREER_NODE": shutil.which("node") or ""})  # scheduled jobs look for programs in fewer places
     print("dashboard built")
 
 

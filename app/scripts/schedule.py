@@ -13,21 +13,26 @@
             config/settings.json "agent_command", a list such as
             ["my-agent", "run", "{prompt}"]; {prompt} becomes the update prompt.
             If the agent has its own scheduler, use that instead and record the
-            times with: settings.py set gmail_schedule '["08:15", "17:00"]'
+            times with: settings.py set gmail_schedule 08:15 17:00
 --at-login  starts the database and dashboard when the user logs in.
 
-macOS uses launchd. On Linux, install prints lines for `crontab -e`. The
-computer must be awake: launchd runs a missed job at the next wake, cron skips it.
+macOS uses launchd, Windows uses Task Scheduler and its Startup folder, Linux uses
+cron. The computer must be awake: macOS and Windows run a missed job when they
+can, cron skips it.
 """
-import argparse, json, os, platform, plistlib, re, shlex, subprocess, sys
+import argparse, json, os, platform, plistlib, re, shlex, shutil, subprocess, sys, tempfile
 from datetime import datetime
 from pathlib import Path
+from xml.sax.saxutils import escape
 from cwlib import ROOT, psql, settings
 from settings import store
 
 AGENTS = Path.home() / "Library" / "LaunchAgents"
 PREFIX = "com.jobsearch.workspace"
-PROMPT = ROOT / "docs" / "scheduled-update.md"
+# One line, because some systems cannot pass a longer text to a program.
+PROMPT = "Follow the instructions in docs/scheduled-update.md in this folder."
+SYSTEM = platform.system()
+STARTUP = Path(os.environ.get("APPDATA", "")) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup" / "job-search-workspace.cmd"
 LOGS = ROOT / "data" / "logs"
 PATHS = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
@@ -63,28 +68,108 @@ def plist(name, args, times):
     return plistlib.dumps(d)
 
 
+# ---- Windows
+def pythonw():
+    """Python without a window. `quiet` then gives the job a hidden one, so nothing pops up."""
+    w = Path(sys.executable).with_name("pythonw.exe")
+    return str(w if w.exists() else sys.executable)
+
+
+def task_xml(args, times):
+    triggers = "".join(f"<CalendarTrigger><StartBoundary>2026-01-01T{t}:00</StartBoundary><Enabled>true</Enabled>"
+                       "<ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay></CalendarTrigger>" for t in times)
+    user = "\\".join(x for x in (os.environ.get("USERDOMAIN"), os.environ.get("USERNAME")) if x)
+    return ('<?xml version="1.0" encoding="UTF-16"?><Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">'
+            f'<Triggers>{triggers}</Triggers><Principals><Principal id="Author"><UserId>{escape(user)}</UserId>'
+            "<LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>"
+            "<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>"
+            "<StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><StartWhenAvailable>true</StartWhenAvailable>"
+            "<ExecutionTimeLimit>PT2H</ExecutionTimeLimit></Settings>"
+            f'<Actions Context="Author"><Exec><Command>{escape(pythonw())}</Command><Arguments>{escape(quiet_args(args))}</Arguments>'
+            f"<WorkingDirectory>{escape(str(ROOT))}</WorkingDirectory></Exec></Actions></Task>")
+
+
+def quiet_args(args):
+    return subprocess.list2cmdline([str(ROOT / "scripts" / "schedule.py"), "quiet", *args])
+
+
+def windows_install(name, args, times):
+    if times is None:  # Task Scheduler needs an administrator for "at login"; the Startup folder does not
+        STARTUP.parent.mkdir(parents=True, exist_ok=True)
+        STARTUP.write_text(f'@echo off\nchcp 65001 >nul\nstart "" "{pythonw()}" {quiet_args(args)}\n'.replace("%", "%%"), encoding="utf-8")
+        return ""
+    fd, path = tempfile.mkstemp(suffix=".xml")
+    os.close(fd)
+    try:
+        Path(path).write_text(task_xml(args, times), encoding="utf-16")
+        r = subprocess.run(["schtasks", "/Create", "/TN", f"{PREFIX}.{name}", "/XML", path, "/F"], capture_output=True, text=True, errors="replace")
+        return "" if r.returncode == 0 else (r.stderr or r.stdout).strip()
+    finally:
+        os.unlink(path)
+
+
+def quiet(a):
+    """What Windows runs: the given script in a hidden window, with its output in data/logs."""
+    LOGS.mkdir(parents=True, exist_ok=True)
+    python = Path(sys.executable).with_name("python.exe")
+    with open(LOGS / f"schedule-{a.args[-1].replace('run-', '')}.log", "a", encoding="utf-8") as log:
+        return subprocess.run([str(python if python.exists() else sys.executable), *a.args], cwd=ROOT, stdin=subprocess.DEVNULL,
+                              stdout=log, stderr=log, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).returncode
+
+
+# ---- Linux
+def cron_lines(name, args, times):
+    cmd = f"cd {shlex.quote(str(ROOT))} && {shlex.quote(sys.executable)} {' '.join(args)} >> data/logs/schedule-{name}.log 2>&1".replace("%", "\\%")
+    return [(f"{int(t[3:])} {int(t[:2])} * * * {cmd}" if t else f"@reboot {cmd}") + f"  # {PREFIX}.{name}" for t in times or [None]]
+
+
+def crontab():
+    if not shutil.which("crontab"):
+        sys.exit("cron is missing; install it, for example with: sudo apt install cron")
+    r = subprocess.run(["crontab", "-l"], capture_output=True, text=True, env=dict(os.environ, LC_ALL="C"))
+    if r.returncode and "no crontab" not in r.stderr:  # never save over lines that could not be read
+        sys.exit("could not read the current schedule: " + r.stderr.strip())
+    return r.stdout.splitlines()
+
+
+def cron_save(names, new=()):
+    """Replace this workspace's lines and keep every other one."""
+    keep = [l for l in crontab() if not any(l.endswith(f"# {PREFIX}.{n}") for n in names)]
+    r = subprocess.run(["crontab", "-"], input="\n".join([*keep, *new]) + "\n", text=True, capture_output=True)
+    if r.returncode:
+        sys.exit("could not save the schedule: " + r.stderr.strip())
+
+
+# ---- every system
 def install(a):
     todo = jobs(a)
     if not todo:
         sys.exit("Choose at least one of --feed, --sync, --at-login.")
     if a.sync and not settings().get("agent_command"):
         sys.exit('--sync needs "agent_command" in config/settings.json (see the top of this file).')
-    mac = platform.system() == "Darwin"
-    if a.dry_run or not mac:
+    if a.dry_run:
         for name, args, times in todo:
-            if mac:
+            if SYSTEM == "Darwin":
                 print(plist(name, args, times).decode())
                 continue
-            cmd = f"cd {shlex.quote(str(ROOT))} && {shlex.quote(sys.executable)} {' '.join(args)} >> data/logs/schedule-{name}.log 2>&1"
-            for t in times or [None]:
-                print(f"{int(t[3:])} {int(t[:2])} * * * {cmd}" if t else f"@reboot {cmd}")
-        if not a.dry_run:
-            print("\nAdd the lines above with `crontab -e`.", file=sys.stderr)
-        if a.dry_run:
-            return
+            if SYSTEM == "Windows":
+                print(task_xml(args, times) if times else f"{STARTUP}: {pythonw()} {quiet_args(args)}")
+                continue
+            print("\n".join(cron_lines(name, args, times)))
+        return
+    LOGS.mkdir(parents=True, exist_ok=True)
+    if SYSTEM == "Linux":
+        cron_save([n for n, _, _ in todo], [l for job in todo for l in cron_lines(*job)])
+        for name, _, times in todo:
+            print(f"{name}: installed, " + (", ".join(times) if times else "at login"))
+    elif SYSTEM == "Windows":
+        for name, args, times in todo:
+            problem = windows_install(name, args, times)
+            print(f"{name}: " + (f"FAILED {problem}" if problem else "installed, " + (", ".join(times) if times else "at login")))
+            if problem:
+                sys.exit(1)
     else:
         AGENTS.mkdir(parents=True, exist_ok=True)
-        LOGS.mkdir(parents=True, exist_ok=True)
         for name, args, times in todo:
             f = AGENTS / f"{PREFIX}.{name}.plist"
             subprocess.run(["launchctl", "bootout", f"gui/{os.getuid()}/{PREFIX}.{name}"], capture_output=True)
@@ -101,8 +186,14 @@ def install(a):
 
 
 def status(_):
-    if platform.system() != "Darwin":
-        print("On Linux, see `crontab -l`.")
+    if SYSTEM == "Windows":
+        on = [n for n in ("feed", "sync") if subprocess.run(["schtasks", "/Query", "/TN", f"{PREFIX}.{n}"], capture_output=True).returncode == 0]
+        on += ["login"] if STARTUP.exists() else []
+        print("\n".join(f"{n}: scheduled" for n in on) or "nothing scheduled on this computer")
+        return
+    if SYSTEM == "Linux":
+        on = [n for n in ("feed", "sync", "login") if any(l.endswith(f"# {PREFIX}.{n}") for l in crontab())]
+        print("\n".join(f"{n}: scheduled" for n in on) or "nothing scheduled on this computer")
         return
     any_ = False
     for name in ("feed", "sync", "login"):
@@ -116,9 +207,13 @@ def status(_):
 
 
 def remove(_):
-    if platform.system() != "Darwin":
-        sys.exit("On Linux, delete the lines with `crontab -e`.")
-    for name in ("feed", "sync", "login"):
+    if SYSTEM == "Linux":
+        cron_save(("feed", "sync", "login"))
+    if SYSTEM == "Windows":
+        for name in ("feed", "sync"):
+            subprocess.run(["schtasks", "/Delete", "/TN", f"{PREFIX}.{name}", "/F"], capture_output=True)
+        STARTUP.unlink(missing_ok=True)
+    for name in ("feed", "sync", "login") if SYSTEM == "Darwin" else ():
         subprocess.run(["launchctl", "bootout", f"gui/{os.getuid()}/{PREFIX}.{name}"], capture_output=True)
         (AGENTS / f"{PREFIX}.{name}.plist").unlink(missing_ok=True)
     psql(store("feed_schedule", []) + store("gmail_schedule", []), role="app")
@@ -139,8 +234,10 @@ def run_sync(_):
     cmd = settings().get("agent_command")
     if not isinstance(cmd, list) or not any("{prompt}" in c for c in cmd):
         sys.exit('"agent_command" must be a list that contains "{prompt}"')
-    prompt = PROMPT.read_text()
-    return subprocess.run([c.replace("{prompt}", prompt) for c in cmd], cwd=ROOT, timeout=3600).returncode
+    exe = shutil.which(cmd[0])
+    if not exe:
+        sys.exit(f"cannot find {cmd[0]!r}; use its full path in agent_command")
+    return subprocess.run([exe, *(c.replace("{prompt}", PROMPT) for c in cmd[1:])], cwd=ROOT, timeout=3600).returncode
 
 
 def main():
@@ -152,6 +249,7 @@ def main():
     x.set_defaults(f=install)
     for name, f in (("status", status), ("remove", remove), ("run-feed", run_feed), ("run-sync", run_sync)):
         s.add_parser(name).set_defaults(f=f)
+    x = s.add_parser("quiet"); x.add_argument("args", nargs="+"); x.set_defaults(f=quiet)  # used by the Windows schedule
     a = p.parse_args()
     sys.exit(a.f(a) or 0)
 

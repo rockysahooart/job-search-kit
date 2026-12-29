@@ -31,7 +31,7 @@ def clean_url(u):
 
 
 def main(path):
-    leads = json.load(open(path))
+    leads = json.load(open(path, encoding="utf-8-sig"))
     need = ("post_url", "post_date", "poster_name", "company", "role_title", "how_to_apply", "fit")
     for n, r in enumerate(leads, 1):
         gone = [c for c in need if not r.get(c)]

@@ -15,6 +15,11 @@ Connection settings (.env, written by scripts/setup.py):
 import json, os, secrets, subprocess, sys
 from pathlib import Path
 
+# Windows reads and writes text in an older encoding by default, which breaks names such as
+# "Zoë". Every script imports this file first, so start the script again in UTF-8 mode.
+if os.name == "nt" and not sys.flags.utf8_mode and os.path.isfile(sys.argv[0]):
+    sys.exit(subprocess.run([sys.executable, *sys.argv], env=dict(os.environ, PYTHONUTF8="1")).returncode)
+
 ROOT = Path(__file__).resolve().parent.parent
 SETTINGS = ROOT / "config" / "settings.json"
 
@@ -27,7 +32,7 @@ def settings():
     """config/settings.json: who the user is and what they are looking for."""
     if not SETTINGS.exists():
         sys.exit("Missing config/settings.json. Copy config/settings.example.json and fill it in.")
-    return json.loads(SETTINGS.read_text())
+    return json.loads(SETTINGS.read_text(encoding="utf-8-sig"))
 
 
 def env():
@@ -64,7 +69,7 @@ def _conn(role):
            f"dbname={e.get('CAREER_DB_NAME', 'postgres')} user={user}{e.get('CAREER_DB_USER_SUFFIX', '')} "
            f"sslmode={e.get('CAREER_DB_SSL', 'require')} connect_timeout=15 application_name=job-search")
     zone = settings().get("timezone") if SETTINGS.exists() else None
-    child = dict(os.environ, PGPASSWORD=e[key], PGTZ=zone or "UTC")
+    child = dict(os.environ, PGPASSWORD=e[key], PGTZ=zone or "UTC", PGCLIENTENCODING="UTF8")
     return e.get("CAREER_PSQL", "psql"), dsn, child
 
 
@@ -78,10 +83,25 @@ def psql(sql=None, role="reader", file=None, args=(), check=True, capture=True):
     else:
         cmd += ["-f", "-"]
         stdin = sql
-    r = subprocess.run(cmd, input=stdin, text=True, capture_output=capture, env=child)
+    # Bytes, not text: Windows would turn every line break in the data into two characters.
+    r = subprocess.run(cmd, input=None if stdin is None else stdin.encode(), capture_output=capture, env=child)
+
+    def text(b):
+        s = (b or b"").decode("utf-8", "replace")
+        return s.replace("\r\n", "\n") if os.name == "nt" else s
+
     if check and r.returncode != 0:
-        raise RuntimeError((r.stderr or "").strip() or f"psql exited {r.returncode}")
-    return r.stdout if capture else ""
+        raise RuntimeError(text(r.stderr).strip() or f"psql exited {r.returncode}")
+    return text(r.stdout) if capture else ""
+
+
+def relative(path):
+    """A path inside the workspace, written the same way on every system."""
+    p = Path(path)
+    try:
+        return p.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return p.as_posix()
 
 
 def dollar(payload: str) -> str:

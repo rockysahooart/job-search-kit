@@ -11,13 +11,16 @@ Both listen on this computer only. With a cloud database, only the dashboard sta
 """
 import os, shutil, signal, subprocess, sys, time, urllib.error, urllib.request
 from datetime import datetime
-from cwlib import ROOT, env
+from cwlib import ROOT, env, relative
 
 PGDATA = ROOT / "data" / "postgres"
 LOGS = ROOT / "data" / "logs"
 PID = ROOT / "data" / "run" / "web.pid"
 PORT = 4311
 URL = f"http://localhost:{PORT}"
+WINDOWS = os.name == "nt"
+# On Windows a program ends with the terminal that started it, unless it has its own hidden one.
+OWN = {"creationflags": subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP} if WINDOWS else {}
 
 
 def is_local():
@@ -28,7 +31,7 @@ def pg_ctl(*args, check=True):
     exe = os.path.join(env()["CAREER_PG_BIN"], "pg_ctl")
     # A fixed locale: on macOS PostgreSQL can refuse to start without one.
     return subprocess.run([exe, "-D", str(PGDATA), *args], check=check, stdout=subprocess.DEVNULL,
-                          stderr=subprocess.DEVNULL, env=dict(os.environ, LC_ALL="C"))
+                          stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, env=dict(os.environ, LC_ALL="C"), **OWN)
 
 
 def db_running():
@@ -42,15 +45,18 @@ def start_db():
     try:
         pg_ctl("-w", "-l", str(LOGS / "postgres.log"), "start")
     except subprocess.CalledProcessError:
-        tail = (LOGS / "postgres.log").read_text().splitlines()[-5:]
+        tail = (LOGS / "postgres.log").read_text(errors="replace").splitlines()[-5:]
         sys.exit("the database did not start:\n  " + "\n  ".join(tail))
 
 
 def web_pid():
     try:
         pid = int(PID.read_text())
+        # The number may have been reused by another program since, so check the name too.
+        if WINDOWS:  # os.kill(pid, 0) would end the program here
+            out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"], capture_output=True, text=True, errors="replace").stdout
+            return pid if "node.exe" in out.lower() else None
         os.kill(pid, 0)
-        # The number may have been reused by another program since.
         cmd = subprocess.run(["ps", "-p", str(pid), "-o", "command="], capture_output=True, text=True).stdout
         return pid if "next" in cmd else None
     except (OSError, ValueError):
@@ -59,7 +65,7 @@ def web_pid():
 
 def responding():
     try:
-        with urllib.request.urlopen(f"{URL}/api/health", timeout=5) as r:
+        with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/api/health", timeout=5) as r:
             return r.status == 200
     except (urllib.error.URLError, OSError):
         return False
@@ -70,14 +76,16 @@ def start_web():
         return
     if not (ROOT / "web" / ".next" / "BUILD_ID").exists():
         sys.exit("The dashboard is not built yet: python3 scripts/setup.py web")
-    node = shutil.which("node") or next((p for p in ("/opt/homebrew/bin/node", "/usr/local/bin/node") if os.path.exists(p)), None)
+    saved = env().get("CAREER_NODE", "")
+    node = saved if saved and os.path.exists(saved) else shutil.which("node") or next((p for p in ("/opt/homebrew/bin/node", "/usr/local/bin/node") if os.path.exists(p)), None)
     if not node:
         sys.exit("Node.js is missing")
     LOGS.mkdir(parents=True, exist_ok=True)
     PID.parent.mkdir(parents=True, exist_ok=True)
     log = open(LOGS / "web.log", "a")
     p = subprocess.Popen([node, "node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", str(PORT)],
-                         cwd=ROOT / "web", env=dict(os.environ, NEXT_TELEMETRY_DISABLED="1"), stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True)
+                         cwd=ROOT / "web", env=dict(os.environ, NEXT_TELEMETRY_DISABLED="1"), stdout=log, stderr=log,
+                         stdin=subprocess.DEVNULL, start_new_session=not WINDOWS, **OWN)
     PID.write_text(str(p.pid))
     for _ in range(40):
         time.sleep(0.5)
@@ -114,7 +122,7 @@ def backup():
                     f"host=127.0.0.1 port={e['CAREER_DB_PORT']} dbname=postgres user=postgres sslmode=disable"],
                    check=True, env=dict(os.environ, PGPASSWORD=e["CAREER_SUPERUSER_PASSWORD"]))
     out.chmod(0o600)
-    print(f"saved {out.relative_to(ROOT)}")
+    print(f"saved {relative(out)}")
 
 
 def main():
