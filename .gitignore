@@ -1,0 +1,12 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+__pycache__/
+data/
+resumes/
+config/settings.json
+config/profile.json
+*.log

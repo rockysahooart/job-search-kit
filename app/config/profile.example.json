@@ -1,0 +1,38 @@
+{
+  "summary": "Two or three sentences for the top of the resume.",
+  "experience": [
+    {
+      "key": "acme",
+      "kind": "employment",
+      "title": "Data Analyst",
+      "organization": "Acme",
+      "client": null,
+      "location": "Chicago, IL",
+      "start": "2023-06",
+      "end": null,
+      "employment_type": "Full-time",
+      "description": "One paragraph for \"describe your role\" fields.",
+      "bullets": ["A result, exactly as the resume states it."]
+    }
+  ],
+  "education": [
+    {
+      "key": "state",
+      "institution": "State University",
+      "degree": "B.S. Statistics",
+      "field": "Statistics",
+      "location": "Chicago, IL",
+      "start": "2019-08",
+      "end": "2023-05"
+    }
+  ],
+  "certifications": [],
+  "skills": {
+    "Tools": ["SQL", "Python", "Tableau"]
+  },
+  "answers": {
+    "relocation": null,
+    "start_date": null,
+    "salary_expectation": null
+  }
+}

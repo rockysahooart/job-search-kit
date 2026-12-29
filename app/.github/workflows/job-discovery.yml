@@ -1,0 +1,38 @@
+# Cloud mode only: refreshes the job feed twice a day, even when your computer is off.
+# Secrets: CAREER_DB_HOST, CAREER_DB_USER_SUFFIX, CAREER_APP_PASSWORD (from .env) and
+# CAREER_SETTINGS_JSON (the contents of config/settings.json). Update that one when settings change.
+# GitHub schedules in UTC, so local times move by an hour with daylight saving. Edit the hours to suit.
+# A run takes about 10 minutes; two a day is about 600 of the 2,000 free private-repository minutes a month.
+name: job-discovery
+on:
+  schedule:
+    - cron: "0 13,18 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: job-discovery
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.event_name == 'workflow_dispatch' || vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: psql
+        run: command -v psql || (sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client)
+      - name: Refresh the job feed
+        env:
+          CAREER_DB_HOST: ${{ secrets.CAREER_DB_HOST }}
+          CAREER_DB_PORT: "5432"
+          CAREER_DB_NAME: postgres
+          CAREER_DB_SSL: require
+          CAREER_DB_USER_SUFFIX: ${{ secrets.CAREER_DB_USER_SUFFIX }}
+          CAREER_APP_PASSWORD: ${{ secrets.CAREER_APP_PASSWORD }}
+          SETTINGS_JSON: ${{ secrets.CAREER_SETTINGS_JSON }}
+          TRIGGER: ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}
+        run: |
+          test -n "$CAREER_APP_PASSWORD" && test -n "$SETTINGS_JSON" || { echo "::error::Actions secrets are not set (docs/cloud.md)"; exit 1; }
+          printf '%s' "$SETTINGS_JSON" > config/settings.json
+          python3 scripts/job_discovery.py run --trigger "$TRIGGER" --max-minutes 20

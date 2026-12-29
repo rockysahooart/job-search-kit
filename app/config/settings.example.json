@@ -1,0 +1,34 @@
+{
+  "name": "Alex Rivera",
+  "email": "alex@example.com",
+  "phone": "(555) 010-0199",
+  "linkedin": "https://linkedin.com/in/example",
+  "portfolio": "https://example.com",
+  "city": "Chicago",
+  "region": "IL",
+  "country": "United States",
+  "home_lat": 41.88,
+  "home_lon": -87.63,
+  "timezone": "America/Chicago",
+  "gmail_mailbox": "alex@example.com",
+  "work_authorization": null,
+  "requires_sponsorship": null,
+  "work_modes": ["remote", "hybrid"],
+  "role_noun": "data analyst",
+  "years_experience": 3,
+  "apply_mode": "review",
+  "titles": ["data analyst", "business analyst", "analytics engineer"],
+  "search": {
+    "titles_exclude": ["director", "head of", "vice president", "principal", "staff", "intern", "internship", "manager"],
+    "home_terms": ["chicago", "illinois", ", il"],
+    "country_terms": ["united states", "usa", "us", "u.s", "u.s.", "united states of america"],
+    "accept_remote": true,
+    "accept_hybrid_in_country": false,
+    "max_years_required": 4,
+    "max_age_days": 30,
+    "signals": {
+      "industry": ["healthcare", "fintech"],
+      "craft": ["sql", "python", "dashboard"]
+    }
+  }
+}

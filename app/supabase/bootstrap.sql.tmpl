@@ -1,0 +1,43 @@
+-- Creates the database roles and the `career` schema. scripts/setup.py fills in
+-- each role's SCRAM verifier (a salted hash, not the password). In cloud mode, run
+-- the result once as `postgres` in the Supabase SQL editor. Safe to run again.
+--
+-- career_owner  owns the `career` schema and runs migrations. Cannot touch
+--               auth, storage, public or any other schema.
+-- career_app    read/write for workspace scripts, no DDL.
+-- career_reader read-only.
+
+create extension if not exists pg_trgm with schema extensions;
+
+do $$
+begin
+  if not exists (select 1 from pg_roles where rolname = 'career_owner') then
+    create role career_owner login noinherit nocreatedb nocreaterole nobypassrls;
+  end if;
+  if not exists (select 1 from pg_roles where rolname = 'career_app') then
+    create role career_app login noinherit nocreatedb nocreaterole nobypassrls;
+  end if;
+  if not exists (select 1 from pg_roles where rolname = 'career_reader') then
+    create role career_reader login noinherit nocreatedb nocreaterole nobypassrls;
+  end if;
+end $$;
+
+alter role career_owner password '{{career_owner}}';
+alter role career_app password '{{career_app}}';
+alter role career_reader password '{{career_reader}}';
+
+-- postgres must be a member of career_owner to create a schema it owns.
+grant career_owner to postgres;
+create schema if not exists career authorization career_owner;
+revoke all on schema career from public;
+grant usage on schema extensions to career_owner, career_app, career_reader;
+
+alter role career_owner  set search_path = career, extensions;
+alter role career_app    set search_path = career, extensions;
+alter role career_reader set search_path = career, extensions;
+alter role career_reader set default_transaction_read_only = on;
+alter role career_app    set statement_timeout = '60s';
+alter role career_reader set statement_timeout = '30s';
+
+select rolname, rolcanlogin, rolsuper, rolbypassrls, rolcreaterole
+  from pg_roles where rolname like 'career\_%' order by rolname;

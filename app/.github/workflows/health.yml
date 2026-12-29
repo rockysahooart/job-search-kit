@@ -1,0 +1,27 @@
+# Cloud mode only: a daily check that the site is up and still locked.
+# Set the repository variable SITE_URL (Settings > Secrets and variables > Actions > Variables).
+# GitHub emails you when a run fails. Uses about one Actions minute a day.
+name: health
+on:
+  schedule:
+    - cron: "17 13 * * *"   # UTC
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - name: The database answers
+        run: curl -fsS --retry 3 --retry-delay 20 -m 30 "$SITE_URL/api/health" | grep -q '"ok":true'
+      - name: Pages stay locked without the password
+        run: |
+          for p in / /applications /jobs /resumes; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -m 30 "$SITE_URL$p")
+            echo "$p $code"; test "$code" = "307"
+          done
+          code=$(curl -s -o /dev/null -w '%{http_code}' -m 30 "$SITE_URL/api/resume/current")
+          echo "/api/resume/current $code"; test "$code" = "401"
