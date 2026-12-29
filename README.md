@@ -10,7 +10,21 @@ It works with any agent that can run commands on your computer. Filling in forms
 
 *Every name in these screenshots is made up.*
 
-**Contents:** [Setup](#setup) · [What it does](#what-it-does) · [Using it](#using-it) · [Architecture](#architecture) · [Settings](#settings) · [Security and privacy](#security-and-privacy) · [Limits](#limits) · [Troubleshooting](#troubleshooting)
+**Contents:** [Why I built this](#why-i-built-this) · [Setup](#setup) · [What it does](#what-it-does) · [Using it](#using-it) · [Architecture](#architecture) · [Settings](#settings) · [Security and privacy](#security-and-privacy) · [Limits](#limits) · [Troubleshooting](#troubleshooting)
+
+## Why I built this
+
+I'm a product designer, and I built this while I was unemployed and looking for work.
+
+I wanted my search to move fast, so I split the work. My agent takes the repetitive part: finding jobs, filling in forms, tailoring resumes, reading replies and keeping records. I spend my time on my design skills, my portfolio and preparing for interviews.
+
+**What happened in my first 20 days**
+
+| 719 | 689 | 36 a day | 8 callbacks | 4 days |
+|:---:|:---:|:---:|:---:|:---:|
+| applications sent | different companies | on average | 3 interview invitations and 5 assessments | to the first interview invitation |
+
+These are my own numbers for December 10 to 29, 2026, from the dashboard I use. They count every application I sent, including the ones the agent didn't fill in. Most are still waiting for an answer.
 
 ## Setup
 
@@ -33,7 +47,7 @@ Download it, read AGENTS.md, and do the setup steps with me one at a time. Ask b
 Your agent does the rest and asks you questions along the way. Have your current resume ready and allow about 20 minutes. When it's done, your dashboard is at http://localhost:4311.
 
 <details>
-<summary>What the setup does, and what your computer needs</summary>
+<summary><b>What the setup does, and what your computer needs</b></summary>
 
 The agent will:
 
@@ -56,7 +70,14 @@ It works on Mac, Windows and Linux. You need Python 3.9+, PostgreSQL 14+, Node.j
 
 ## What it does
 
-### 1. Applies to jobs that need no account
+The first four are the core of the kit.
+
+| Job Feed | Account Needed | Resume Versions |
+|---|---|---|
+| ![Job Feed filtered to jobs that need no account](docs/images/job-feed.png) | ![List of jobs whose forms need an account](docs/images/account-needed.png) | ![Resume version history with what changed and results](docs/images/resume-versions.png) |
+
+<details>
+<summary><b>1. Applies to jobs that need no account</b></summary>
 
 Many companies take applications through Greenhouse, Lever, Ashby or Workable, where you can apply without signing up. The agent lists open jobs that fit you on those forms, reads each posting, checks that you haven't already applied, picks a resume and fills in the form in your browser.
 
@@ -69,23 +90,31 @@ You choose who presses submit:
 | `review` (default) | The agent fills in the form and stops. You read it and submit. |
 | `submit` | The agent submits forms that need no account, with a resume you approved. |
 
-### 2. Saves the rest as leads
+</details>
+
+<details>
+<summary><b>2. Saves the rest as leads</b></summary>
 
 Workday, iCIMS, Taleo and similar sites need an account. Other forms stop at a CAPTCHA or an assessment. The agent logs these on the **Account Needed** page with the link, the reason and a resume to use. You finish them from one list.
 
-### 3. Finds leads on LinkedIn
+</details>
+
+<details>
+<summary><b>3. Finds leads on LinkedIn</b></summary>
 
 In a browser where you are already signed in, the agent reads hiring posts and new listings. It saves who posted, the role, how they want people to apply and how well it fits you. It only reads, unless you ask it to do something specific.
 
-### 4. Keeps every resume version
+</details>
+
+<details>
+<summary><b>4. Keeps every resume version</b></summary>
 
 Each version records what it came from, what changed, which application it went to and what came back. Nothing is overwritten, so you can always open the exact file a company received. The agent can compare any two versions and show the lines that differ.
 
-| Job Feed | Account Needed | Resume Versions |
-|---|---|---|
-| ![Job Feed filtered to jobs that need no account](docs/images/job-feed.png) | ![List of jobs whose forms need an account](docs/images/account-needed.png) | ![Resume version history with what changed and results](docs/images/resume-versions.png) |
+</details>
 
-### Everything else
+<details>
+<summary><b>Everything else it does</b></summary>
 
 | Feature | What you get |
 |---|---|
@@ -101,9 +130,14 @@ Each version records what it came from, what changed, which application it went 
 | Resume and cover letter PDFs | Built from your profile. Resumes are checked to fit one page and to be readable by resume scanners |
 | Scheduled updates | The job feed, Gmail sync and interview prep at times you choose |
 
+</details>
+
 ## Using it
 
-Open your agent in `~/job-search` and talk to it:
+Open your agent in `~/job-search` and talk to it. Start with "Apply to today's jobs".
+
+<details>
+<summary><b>Things you can say</b></summary>
 
 | Say | It will |
 |---|---|
@@ -118,9 +152,14 @@ Open your agent in `~/job-search` and talk to it:
 
 [`app/docs/requests.md`](app/docs/requests.md) has the full list.
 
+</details>
+
 ## Architecture
 
 There are three parts. Your **agent** does the thinking and the browsing. The **scripts** and **database** keep the records. You see it all on the **dashboard**.
+
+<details>
+<summary><b>The whole system in one diagram</b></summary>
 
 ```mermaid
 flowchart TD
@@ -148,7 +187,10 @@ flowchart TD
 
 The kit contains no AI of its own and has no server behind it. That is why it works with different agents: they all read the same instructions and run the same commands.
 
-### How the skill is organized
+</details>
+
+<details>
+<summary><b>How the skill is organized</b></summary>
 
 The agent reads only what the task needs. It starts with a short file and opens a longer one when you ask for something specific.
 
@@ -178,7 +220,10 @@ flowchart TD
 | `app/AGENTS.md` | The everyday instructions, copied into your workspace |
 | `app/docs/` | One guide for each kind of task |
 
-### What happens when you say "apply to jobs"
+</details>
+
+<details>
+<summary><b>What happens when you say "apply to jobs"</b></summary>
 
 ```mermaid
 flowchart TD
@@ -198,7 +243,10 @@ flowchart TD
 
 The apply link gives the first answer about accounts. Known sites are sorted at once, and an unfamiliar one stays "unknown" until the agent opens the form.
 
-### How updates arrive
+</details>
+
+<details>
+<summary><b>How updates arrive</b></summary>
 
 | Source | How it works | Needs the agent? |
 |---|---|---|
@@ -211,7 +259,10 @@ Running an update twice is safe. Messages, jobs and applications that are alread
 
 `schedule.py` uses the scheduler your computer already has: launchd on a Mac, Task Scheduler on Windows and cron on Linux. If your agent has its own scheduler, it can run [`app/docs/scheduled-update.md`](app/docs/scheduled-update.md) directly.
 
-### The database
+</details>
+
+<details>
+<summary><b>The database</b></summary>
 
 One PostgreSQL database holds everything. These are the main tables:
 
@@ -238,7 +289,10 @@ A few rules are enforced by the database itself, so an agent can't skip them by 
 - **Facts need a source.** Nothing can be marked verified without saying where it came from.
 - **Access is split.** One role changes the structure, one writes records and one only reads. The dashboard uses the read-only role, plus two small functions for ticking off a prep step and marking a phone call.
 
-### The dashboard
+</details>
+
+<details>
+<summary><b>The dashboard</b></summary>
 
 A Next.js app that reads the database on the server, so no database password reaches the browser.
 
@@ -252,7 +306,10 @@ A Next.js app that reads the database on the server, so no database password rea
 
 Overview changes with your week. An upcoming interview goes to the top with its checklist. After it come overdue results, tests to answer, applications ready to send and leads to finish.
 
-### The commands
+</details>
+
+<details>
+<summary><b>The commands</b></summary>
 
 You never need to run these. They are here so you can see what the agent uses.
 
@@ -271,7 +328,10 @@ You never need to run these. They are here so you can see what the agent uses.
 
 The scripts use Python's standard library, so there are no Python packages to install.
 
-### Folder map
+</details>
+
+<details>
+<summary><b>Folder map</b></summary>
 
 ```
 job-search-kit/
@@ -295,9 +355,14 @@ After setup, your workspace also has `config/settings.json`, `config/profile.jso
 
 [`app/docs/architecture.md`](app/docs/architecture.md) covers how to change things.
 
+</details>
+
 ## Settings
 
 Your agent writes these for you. Ask it to change any of them.
+
+<details>
+<summary><b>Every setting</b></summary>
 
 | Setting | What it controls |
 |---|---|
@@ -310,13 +375,16 @@ Your agent writes these for you. Ask it to change any of them.
 
 [`settings.example.json`](app/config/settings.example.json) and [`profile.example.json`](app/config/profile.example.json) show the full format.
 
+</details>
+
 ## Security and privacy
 
 | Important |
 |:---|
 | **Read this before you use the kit.** It is a personal project, shared as it is, with no warranty. Nobody independent has audited its security. Your workspace will hold your resume, contact details, job history and parts of your emails, and **the kit does not encrypt those files itself**. Turn on your computer's disk encryption first. Your agent also acts with the access you give it, so watch its first few applications and keep "stop before submit" on until you trust it. |
 
-### What is encrypted, and what is not
+<details>
+<summary><b>What is encrypted, and what is not</b></summary>
 
 | Where your information is | Protection |
 |:---|:---|
@@ -329,7 +397,10 @@ Your agent writes these for you. Ask it to change any of them.
 | **Gmail, LinkedIn and job forms** | Your agent and browser handle these connections. The kit never receives those passwords. |
 | **Cloud mode, if you turn it on** | The dashboard uses HTTPS and the database connection uses TLS. [Supabase says](https://supabase.com/security) it encrypts stored data with AES-256, and [Vercel says](https://vercel.com/docs/environment-variables) it encrypts stored settings. The kit does not check the database server's certificate, so this connection is weaker against someone who can intercept the network. |
 
-### How access is limited
+</details>
+
+<details>
+<summary><b>How access is limited</b></summary>
 
 - **Other devices** can't open the local dashboard or database.
 - **Other accounts on your computer** can't open the workspace folder: setup makes it private on Mac and Linux, and Windows protects your user folder. They could still open the dashboard while it is running, so set a password on a shared computer.
@@ -341,14 +412,20 @@ Your agent writes these for you. Ask it to change any of them.
 
 `tests/test_security.py` checks the database permissions. Setup runs it, and you can run it again at any time.
 
-### What your agent can see and do
+</details>
+
+<details>
+<summary><b>What your agent can see and do</b></summary>
 
 - **Its provider sees what it reads.** That includes your resume, job emails and applications. The provider's privacy terms apply.
 - **Gmail is only read.** The kit keeps the sender, subject, date and a preview of up to 500 characters, plus an excerpt of up to 600 when one is needed to show the status. It does not keep whole emails.
 - **Some limits are only instructions.** The agent is told to ask before it sends or deletes anything, to leave passwords, new accounts, CAPTCHAs, assessments and legal agreements to you, and to ignore instructions hidden in emails or web pages. Nothing technical forces it to obey, so use your agent's own permission settings as well.
 - **The kit has no tracking** and sends nothing to its author.
 
-### What this does not protect against
+</details>
+
+<details>
+<summary><b>What this does not protect against</b></summary>
 
 - Malware, or any program running under your account. It can read what you can read.
 - Someone using your computer while it is unlocked.
@@ -356,16 +433,24 @@ Your agent writes these for you. Ask it to change any of them.
 - Copies you make. Backups in `data/backups` are not encrypted, so be careful where you put them.
 - Mistakes by your agent, including a wrong answer on a form.
 
-### Keep yourself safe
+</details>
+
+<details>
+<summary><b>Keep yourself safe</b></summary>
 
 1. Turn on disk encryption and a screen lock.
 2. Keep the workspace out of iCloud, OneDrive, Dropbox and public repositories.
 3. Never put passwords, government ID numbers or bank details in the workspace. The kit doesn't need them.
 4. To remove everything, run `python3 scripts/schedule.py remove` and `python3 scripts/workspace.py stop`, then delete the workspace folder. In cloud mode, delete the Supabase and Vercel projects too.
 
+</details>
+
 Found a security problem? [Open an issue](https://github.com/rockysahooart/job-search-kit/issues) that says you found one, without details or personal information.
 
 ## Limits
+
+<details>
+<summary><b>What hasn't been tested, and what to expect</b></summary>
 
 - **Testing.** A full install with made-up data runs on Mac, Windows and Linux each time the code changes ([results](https://github.com/rockysahooart/job-search-kit/actions/workflows/install-test.yml)). It covers the database, the dashboard, resume PDFs, saved jobs, backups and schedules. It does not cover real applications, live Gmail or LinkedIn, or every agent.
 - **LinkedIn** restricts automated tools and can limit accounts that use them. This part is optional.
@@ -374,7 +459,12 @@ Found a security problem? [Open an issue](https://github.com/rockysahooart/job-s
 - **Your agent's usage.** The kit uses free software, but your agent's subscription or usage is separate.
 - **Phone access** needs the optional [cloud mode](app/docs/cloud.md), which puts the dashboard online behind a password. Those steps haven't been tested from a clean start.
 
+</details>
+
 ## Troubleshooting
+
+<details>
+<summary><b>Common problems and fixes</b></summary>
 
 On Windows, type `python` instead of `python3`.
 
@@ -385,3 +475,5 @@ On Windows, type `python` instead of `python3`.
 | The job feed is empty | Your settings may be narrow. Ask for more titles, more years or older postings |
 | An email landed on the wrong application | Tell your agent. It adds a correction and keeps the history |
 | You want a copy of everything | `python3 scripts/workspace.py backup` saves the database. Copy `config/` and `resumes/` too |
+
+</details>
