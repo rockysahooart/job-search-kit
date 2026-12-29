@@ -76,10 +76,10 @@ def folder_ok():
         sys.exit(f"The dashboard cannot be built in a folder with a quote mark in its path:\n  {ROOT}\nMove the workspace somewhere else and run this again.")
     if not WINDOWS:
         try:
-        ROOT.chmod(0o700)  # other accounts on this computer cannot look inside
-    except OSError:
-        sys.exit(f"Folder      BLOCKED: can't change {ROOT}\n"
-                 "If your agent runs commands in a sandbox, allow this folder or approve the command, then try again.")
+            ROOT.chmod(0o700)  # other accounts on this computer cannot look inside
+        except OSError:
+            sys.exit(f"Folder      BLOCKED: can't change {ROOT}\n"
+                     "If your agent runs commands in a sandbox, allow this folder or approve the command, then try again.")
 
 
 def access():
