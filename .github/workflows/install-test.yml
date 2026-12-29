@@ -20,11 +20,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
       - name: PostgreSQL's programs (Windows, the documented command)
@@ -32,7 +32,7 @@ jobs:
         shell: pwsh
         run: |
           Get-ChildItem "C:\Program Files\PostgreSQL" -ErrorAction SilentlyContinue | Select-Object Name
-          winget install PostgreSQL.PostgreSQL.16 --override "--mode unattended --unattendedmodeui none --extract-only 1" --accept-source-agreements --accept-package-agreements --disable-interactivity
+          winget install PostgreSQL.PostgreSQL.16 --source winget --override "--mode unattended --unattendedmodeui none --extract-only 1" --accept-source-agreements --accept-package-agreements --disable-interactivity
           Get-Service *postgres* | Format-Table Name, Status
           Test-Path "C:\Program Files\PostgreSQL\16\bin\initdb.exe"
         continue-on-error: true

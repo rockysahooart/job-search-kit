@@ -22,11 +22,12 @@ ROLES = {"career_owner": "CAREER_OWNER_PASSWORD", "career_app": "CAREER_APP_PASS
          "career_reader": "CAREER_READER_PASSWORD"}
 WINDOWS = os.name == "nt"
 EXE = ".exe" if WINDOWS else ""
+PG_PROGRAMS = ("initdb", "pg_ctl", "postgres", "psql", "pg_dump")
 PG_DIRS = (["/opt/homebrew/opt", "/usr/local/opt", "/usr/lib/postgresql", "/Applications/Postgres.app/Contents/Versions"] if not WINDOWS
            else [os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "PostgreSQL"),
                  os.path.join(os.path.expanduser("~"), "scoop", "apps", "postgresql")])
 INSTALL = {"Darwin": ("brew install postgresql@16", "brew install node"),
-           "Windows": ('winget install PostgreSQL.PostgreSQL.16 --override "--mode unattended --unattendedmodeui none --extract-only 1"', "winget install OpenJS.NodeJS.LTS")}
+           "Windows": ('winget install PostgreSQL.PostgreSQL.16 --source winget --override "--mode unattended --unattendedmodeui none --extract-only 1"', "winget install OpenJS.NodeJS.LTS --source winget")}
 
 
 def read_env(path=ENV):
@@ -40,14 +41,16 @@ def read_env(path=ENV):
 
 
 def pg_bin():
-    """The newest folder that holds initdb, pg_ctl and psql."""
+    """The newest folder with a complete PostgreSQL. Homebrew's libpq has only some of the programs."""
     found = []
     for base in PG_DIRS:
         for p in Path(base).glob("*/bin") if Path(base).is_dir() else []:
-            if all((p / (x + EXE)).exists() for x in ("initdb", "pg_ctl", "psql")):
+            if all((p / (x + EXE)).exists() for x in PG_PROGRAMS):
                 found.append(p.resolve())
     if shutil.which("initdb"):
-        found.append(Path(shutil.which("initdb")).resolve().parent)
+        p = Path(shutil.which("initdb")).resolve().parent
+        if all((p / (x + EXE)).exists() for x in PG_PROGRAMS):
+            found.append(p)
 
     def version(p):
         out = subprocess.run([str(p / "initdb"), "--version"], capture_output=True, text=True).stdout

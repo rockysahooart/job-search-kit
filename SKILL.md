@@ -44,16 +44,16 @@ The remaining commands are the same on every system, except that Windows says `p
 
 | | Mac (Homebrew) | Windows (winget) | Linux (Debian or Ubuntu) |
 |---|---|---|---|
-| Python | `brew install python` | `winget install Python.Python.3.13` | `sudo apt install python3` |
+| Python | `brew install python` | `winget install Python.Python.3.13 --source winget` | `sudo apt install python3` |
 | PostgreSQL | `brew install postgresql@16` | see below | `sudo apt install postgresql` |
-| Node.js | `brew install node` | `winget install OpenJS.NodeJS.LTS` | nodejs.org, because apt can be too old |
+| Node.js | `brew install node` | `winget install OpenJS.NodeJS.LTS --source winget` | nodejs.org, because apt can be too old |
 | Browser | Chrome | Edge is already there | Chrome or Chromium |
 | PDF text check | built in | comes with Git | `sudo apt install poppler-utils` |
 
 On Windows, install only PostgreSQL's programs. The normal installer also starts a second database with a password everyone knows, and this kit doesn't use it:
 
 ```powershell
-winget install PostgreSQL.PostgreSQL.16 --override "--mode unattended --unattendedmodeui none --extract-only 1"
+winget install PostgreSQL.PostgreSQL.16 --source winget --override "--mode unattended --unattendedmodeui none --extract-only 1"
 ```
 
 Open a new terminal after installing on Windows, so it can find the new programs.

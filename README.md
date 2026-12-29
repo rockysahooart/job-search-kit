@@ -277,6 +277,7 @@ job-search-kit/
 ├── SKILL.md              the setup steps
 ├── README.md
 ├── docs/images/          screenshots for this page
+├── tests/install.py      the full install test
 └── app/                  copied to ~/job-search during setup
     ├── AGENTS.md         everyday instructions
     ├── config/           example settings and the company list
@@ -363,7 +364,7 @@ Found a security problem? [Open an issue](https://github.com/rockysahooart/job-s
 
 ## Limits
 
-- **Testing.** Setup, the dashboard and the commands have been tested on a Mac with made-up data. The instructions are written for any agent, but haven't been tried with each one. Linux should work but hasn't been tested. Windows needs WSL.
+- **Testing.** A full install with made-up data runs on Mac, Windows and Linux each time the code changes ([results](https://github.com/rockysahooart/job-search-kit/actions/workflows/install-test.yml)). It covers the database, the dashboard, resume PDFs, saved jobs, backups and schedules. It does not cover real applications, live Gmail or LinkedIn, or every agent.
 - **LinkedIn** restricts automated tools and can limit accounts that use them. This part is optional.
 - **Some sites** block automated browsers. Those jobs become leads.
 - **Schedules** run only while your computer is awake.

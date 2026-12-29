@@ -6,7 +6,7 @@
 
 The folder has a space and an accent in its name, as some people's user folders do.
 """
-import json, os, shutil, subprocess, sys, tempfile, urllib.request
+import json, os, shutil, subprocess, sys, urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -14,7 +14,7 @@ if os.name == "nt" and not sys.flags.utf8_mode:
     sys.exit(subprocess.run([sys.executable, *sys.argv], env=dict(os.environ, PYTHONUTF8="1")).returncode)
 
 KIT = Path(__file__).resolve().parent.parent
-HOME = Path(tempfile.mkdtemp(prefix="kit-", dir=Path.home()))
+HOME = Path.home() / f"kit-test-{os.getpid()}"  # an ordinary folder, as a user would make
 W = HOME / "José job search"
 URL = "http://localhost:4311"
 NAME, TEXT = "Zoë Łukasz", "Grew “weekly” reports from 3 to 12 teams, café included"
