@@ -40,8 +40,9 @@ First, check that you're ready and show me a checklist:
    not in the cloud.
 2. Access: you can write to my home folder and reach
    the internet and localhost.
-3. Repo root: you have the repo (download it if not),
-   and its root has AGENTS.md, SKILL.md and app/.
+3. Repo root: you have the repo, and its root has
+   AGENTS.md, SKILL.md and app/. If you don't have it,
+   install it as a skill, or download it if you can't.
 4. Programs: Python 3.9+, PostgreSQL 14+, Node.js 20+,
    and Chrome, Edge or Chromium.
 5. Browser and Gmail: you can use a browser where I'm
@@ -56,6 +57,8 @@ step at a time. Never ask me for a password.
 ```
 
 ![Setup in four steps: paste the prompt, share your resume, approve the basics, and apply together](docs/images/setup-steps.svg)
+
+This installs a **skill** that your agent can use in any session. After setup, just ask about your job search. In Claude Code, you can also type `/job-search`.
 
 Have your current resume ready. I recommend **Claude Code**, because I built and used this with it. Other agents can work if they can run commands on your computer, on Mac, Windows or Linux.
 
@@ -73,9 +76,9 @@ Have your current resume ready. I recommend **Claude Code**, because I built and
 | Keep your computer awake for scheduled updates | Set it up inside WSL on Windows. The Chrome extension doesn't work there |
 
 <details>
-<summary><b>Setup for six popular agents</b></summary>
+<summary><b>Setup for seven popular agents</b></summary>
 
-Every agent needs the same four things: commands on your computer, internet and localhost access, a browser you're signed in to, and Gmail. The last two are only for applying and tracking replies.
+Every agent except Microsoft Copilot needs the same four things: commands on your computer, internet and localhost access, a browser you're signed in to, and Gmail. The last two are only for applying and tracking replies.
 
 | Agent | Terminal | Browser | Gmail |
 |:---|:---|:---|:---|
@@ -85,8 +88,57 @@ Every agent needs the same four things: commands on your computer, internet and 
 | **Google Antigravity** (replaced Gemini CLI for personal accounts) | Use the desktop app, and keep [permissions](https://antigravity.google/docs/permissions/) on Ask | [Built in](https://antigravity.google/docs/browser/) for personal accounts. Sign in to sites there | Google's [Gmail server](https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server), which takes some setup |
 | **GitHub Copilot** in VS Code | Run the session on your machine with [Manual permissions](https://code.visualstudio.com/docs/agents/run/approvals) | [Built in](https://code.visualstudio.com/docs/agents/run/browser-tools). Sign in on a page, then choose **Share with Agent** | Needs a Gmail MCP server |
 | **Devin Desktop** (was Windsurf) | Use the local agent in [Code mode](https://docs.devin.ai/desktop/terminal), which asks first | [Built in](https://docs.devin.ai/desktop/browser). Sign in to sites there | Needs a Gmail MCP server |
+| **Microsoft Copilot** | Use the [separate skill](#microsoft-copilot) below. It needs no terminal | Cowork can use Edge, with sites you're signed in to | Gmail connector on Copilot.com and mobile |
 
-I've only used the kit with Claude Code. The other five rows come from each product's documentation in December 2026, and I haven't tested them. With a built-in browser, you may have to attach your resume to forms yourself. Without Gmail, you can still apply, and tell your agent about replies.
+**Where the skill goes.** Your agent does this for you:
+
+| Agent | Skill folder |
+|:---|:---|
+| Claude Code | `~/.claude/skills/job-search` |
+| Codex, Grok Build, Antigravity, Devin | `~/.agents/skills/job-search` |
+| GitHub Copilot in VS Code | `~/.copilot/skills/job-search` |
+| Microsoft Copilot | Uploaded in the app |
+
+To install it yourself, run this with the folder for your agent, then ask it to "set up my job search":
+
+```bash
+git clone https://github.com/rockysahooart/job-search-kit ~/.claude/skills/job-search
+```
+
+I've only used the kit with Claude Code. The other rows come from each product's documentation in December 2026, and I haven't tested them. With a built-in browser, you may have to attach your resume to forms yourself. Without Gmail, you can still apply, and tell your agent about replies.
+
+</details>
+
+### Microsoft Copilot
+
+This is the Copilot app from Microsoft, which is separate from GitHub Copilot. It gets its own version of the skill: [microsoft-copilot/SKILL.md](microsoft-copilot/SKILL.md). It tailors resumes, fills in no-account forms, saves leads and tracks everything in a spreadsheet in your OneDrive. It doesn't include the dashboard, the automatic job feed or scheduled updates.
+
+**To add it:**
+
+1. Open [the skill file](microsoft-copilot/SKILL.md) and select **Download raw file**.
+2. In Copilot, upload it:
+   - **Copilot Chat:** Home > right-click **Agents** > **More agents** > **Add** > **Upload skill**
+   - **Copilot Cowork:** **Plugins** > **Add** > **Upload**
+3. Start a new conversation and say "set up my job search".
+
+<details>
+<summary><b>Microsoft Copilot's rules and limits</b></summary>
+
+| Part of Copilot | What Microsoft says | What it means here |
+|:---|:---|:---|
+| **Copilot Chat** | [Skills need Copilot Premium](https://support.microsoft.com/en-us/microsoft-365-copilot/create-edit-skills-copilot), not Basic. A work or school account also needs permission to open Agents & Skills | Resumes, answers and interview prep |
+| **Copilot Cowork** | [Uses Edge](https://learn.microsoft.com/en-us/copilot/cowork/cowork-faq) with sites you're signed in to. It can't open files on your computer, only OneDrive and SharePoint. In preview for personal accounts | The best fit, because it can fill in forms |
+| **Copilot Code** | [Runs commands on your computer](https://support.microsoft.com/en-us/microsoft-365-copilot/copilot-code-run-projects-review-actions) inside a sandbox. Personal accounts need Microsoft 365 Premium or Pro, and [have no plugins or connectors](https://learn.microsoft.com/en-us/copilot/code/code-requirements) | It might run the full kit, but I haven't tried it |
+
+**Rules to follow**
+
+- **Answer questions about race, gender, disability, veteran status, religion and health yourself.** Microsoft says [not to give Cowork](https://support.microsoft.com/en-us/microsoft-365-copilot/cowork-uses-stores) confidential or sensitive personal data. The skill leaves these for you.
+- **Keep Always allow off.** It lets Copilot act without asking you each time.
+- **Don't put passwords or keys in prompts or project files.** [Microsoft warns against it](https://support.microsoft.com/en-us/microsoft-365-copilot/copilot-code-security-considerations) for Copilot Code. The full kit saves database passwords in its folder, which is another reason to use the separate skill.
+- **Don't use a work account for your job search.** Your employer can manage it.
+- **Skill files can be up to 1 MB in Cowork.** This one is about 5 KB.
+
+I haven't tested this skill in Microsoft Copilot. These rules come from Microsoft's pages in December 2026, and parts of Copilot are still in preview.
 
 </details>
 
@@ -379,6 +431,7 @@ The scripts use Python's standard library, so there are no Python packages to in
 job-search-kit/
 ├── AGENTS.md             where any agent starts
 ├── SKILL.md              how the agent guides setup
+├── microsoft-copilot/    a separate skill for Microsoft Copilot
 ├── README.md
 ├── docs/images/          screenshots for this page
 ├── tests/install.py      the full install test

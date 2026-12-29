@@ -39,7 +39,7 @@ On Windows, type `python` instead of `python3`.
 4. **Programs.** The check below lists them.
 5. **Browser and Gmail.** Say whether you have each. They can wait until step 4 and afterwards.
 
-If 1, 2 or 3 fails, stop and say how to fix it in the app they are using. "Setup for six popular agents" in `README.md` lists where each setting is. Recommend Claude Code if their app can't do it.
+If 1, 2 or 3 fails, stop and say how to fix it in the app they are using. "Setup for seven popular agents" in `README.md` lists where each setting is. Recommend Claude Code if their app can't do it. In Microsoft Copilot, follow `microsoft-copilot/SKILL.md`, which needs no terminal.
 
 **Never** ask for a password or sign-in code, turn off permission checks, or suggest that they do.
 
@@ -49,15 +49,29 @@ If 1, 2 or 3 fails, stop and say how to fix it in the app they are using. "Setup
 
 **Tell them about privacy, and get a yes before going on:** the workspace holds their resume, contact details and parts of their emails, the kit does not encrypt those files, and you will be able to read them. Suggest turning on FileVault, BitLocker or LUKS if it is off. Never turn it on for them. "Security and privacy" in `README.md` has the details.
 
-**Download the kit and copy the application.** Skip the download if you are already reading this from a local copy.
+**Install the kit as a skill,** so that it loads in every session. Skip this if you are already reading it from one of these folders:
+
+| Agent | Skill folder |
+|---|---|
+| Claude Code | `~/.claude/skills/job-search` |
+| Codex, Grok Build, Google Antigravity, Devin Desktop | `~/.agents/skills/job-search` |
+| GitHub Copilot in VS Code | `~/.copilot/skills/job-search` |
+| Microsoft Copilot | Upload `microsoft-copilot/SKILL.md` instead, and follow that file |
+| Any other agent | Its own skills folder, or `~/.agents/skills/job-search` |
 
 ```bash
-git clone https://github.com/rockysahooart/job-search-kit ~/job-search-kit
+git clone https://github.com/rockysahooart/job-search-kit <skill folder>
 ```
 
-No Git? Download and unzip https://github.com/rockysahooart/job-search-kit/archive/refs/heads/main.zip instead. If you load skills from a folder of your own, clone it there instead, so it is there next time. If the folder already exists, run `git pull` in it instead. That folder is `<this folder>` below.
+- **The folder must be named `job-search`,** with `SKILL.md` directly inside it.
+- **Already downloaded somewhere else?** Move that folder here.
+- **Already installed?** Run `git pull` in it.
+- **No Git?** Download https://github.com/rockysahooart/job-search-kit/archive/refs/heads/main.zip, unzip it and rename the folder.
+- **No skills in this agent?** Clone it to `~/job-search-kit`. Everything else works the same.
 
-For the workspace, use `~/job-search` unless the user prefers another place. Avoid Documents, Desktop and iCloud folders on a Mac, because scheduled updates can't read them, and OneDrive folders on Windows. The path can't contain an apostrophe. Never copy over an existing workspace.
+The skill folder is `<this folder>` below. It never holds the person's own information.
+
+**Copy the application to a workspace.** Use `~/job-search` unless the user prefers another place. Avoid Documents, Desktop and iCloud folders on a Mac, because scheduled updates can't read them, and OneDrive folders on Windows. The path can't contain an apostrophe. Never copy over an existing workspace.
 
 ```bash
 mkdir -p ~/job-search && cp -R <this folder>/app/. ~/job-search/ && cd ~/job-search
@@ -135,7 +149,7 @@ Open http://localhost:4311 for them. Say that it is theirs, that it runs only on
 
 ### Step 4 of 4: Apply together
 
-**Connect the browser.** They connect a browser to you and do any signing in themselves. In Claude Code, that is the Claude in Chrome extension. For other agents, see "Setup for six popular agents" in `README.md`. If you can't attach files in the browser, ask them to attach the resume.
+**Connect the browser.** They connect a browser to you and do any signing in themselves. In Claude Code, that is the Claude in Chrome extension. For other agents, see "Setup for seven popular agents" in `README.md`. If you can't attach files in the browser, ask them to attach the resume.
 
 **Show the best three matches** from `python3 scripts/cw.py to-apply`, with a sentence on why each one fits. If nothing matches, suggest wider titles, places or dates.
 
