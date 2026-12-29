@@ -31,21 +31,32 @@ These are my own numbers for December 10 to 29, 2026, from the dashboard I use. 
 Paste this into your AI agent. It checks that it has what it needs, then guides you.
 
 ```
-Set up my job search with https://github.com/rockysahooart/job-search-kit
+Set up my job search with this repo:
+https://github.com/rockysahooart/job-search-kit
 
-First, check that you're ready and show me a short checklist:
-1. You can run terminal commands on this computer, not in the cloud.
-2. You can write to my home folder and reach the internet and localhost.
-3. You have the repo. Download it if you don't, and confirm its root has AGENTS.md, SKILL.md and app/.
-4. This computer has Python 3.9+, PostgreSQL 14+, Node.js 20+ and Chrome, Edge or Chromium.
-5. You can use a browser where I'm signed in, and read my Gmail. These can wait.
+First, check that you're ready and show me a checklist:
 
-If something is missing, tell me how to fix it in the app I'm using. Ask before you install anything. If 1, 2 or 3 fails, stop there.
+1. Terminal: you can run commands on this computer,
+   not in the cloud.
+2. Access: you can write to my home folder and reach
+   the internet and localhost.
+3. Repo root: you have the repo (download it if not),
+   and its root has AGENTS.md, SKILL.md and app/.
+4. Programs: Python 3.9+, PostgreSQL 14+, Node.js 20+,
+   and Chrome, Edge or Chromium.
+5. Browser and Gmail: you can use a browser where I'm
+   signed in, and read my Gmail. These can wait.
 
-Then read AGENTS.md and guide me through setup, one step at a time. Never ask me for a password.
+If something is missing, tell me how to fix it in the
+app I'm using. Ask before you install anything.
+If 1, 2 or 3 fails, stop there.
+
+Then read AGENTS.md and guide me through setup, one
+step at a time. Never ask me for a password.
 ```
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
 flowchart TD
   one["<b>1. Paste the prompt</b><br/>Your agent gets your computer ready"]
   two["<b>2. Share your resume</b><br/>It asks what you want and starts finding jobs"]
