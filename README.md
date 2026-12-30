@@ -14,6 +14,8 @@ It works with any agent that can run commands on your computer. Filling in forms
 
 *Every name in these screenshots is made up.*
 
+**[Read the case study](https://rockysahooart.github.io/job-search-kit/case-study/).** It covers the problem, how I built this, and the exact steps to use it.
+
 **Contents:** [Why I built this](#why-i-built-this) · [Setup](#setup) · [What it does](#what-it-does) · [Using it](#using-it) · [Architecture](#architecture) · [Settings](#settings) · [Security and privacy](#security-and-privacy) · [10 guardrails](SECURITY.md) · [Limits](#limits) · [Troubleshooting](#troubleshooting)
 
 ## Why I built this
