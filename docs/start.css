@@ -4,7 +4,7 @@
 @media (min-width: 90rem) { :root { --display: 4.5rem; --edge: 5vw; } }
 @media (min-width: 137.5rem) { html { font-size: 125%; } }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5.25rem; }
 body { margin: 0; background: #fff; color: var(--ink); font: 400 1rem/1.5 "Hanken Grotesk", Arial, sans-serif; }
 h1, h2, h3, p, ol, ul, pre { margin: 0; }
 ul, .checks { padding: 0; list-style: none; }
@@ -19,10 +19,11 @@ img { display: block; width: 100%; height: auto; }
 [hidden] { display: none !important; }
 .note { color: var(--soft); }
 
-.top { position: sticky; top: 0; z-index: 1; display: flex; gap: 1.5rem; padding: 0 var(--edge); background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; }
-.top a { padding: .875rem 0; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.top { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 1.75rem; font-size: 1.125rem; padding: 0 var(--edge); background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.top a { padding: 1.375rem 0; color: var(--ink); text-decoration: none; white-space: nowrap; }
 .top .blue { color: var(--blue); font-weight: 500; }
 .top a:hover { text-decoration: underline; }
+.out { width: .75em; height: .75em; margin-left: .3em; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
 .button { display: inline-block; padding: .75rem 1.5rem; border: 1px solid var(--blue); border-radius: .5rem; background: var(--blue); color: #fff; font: 500 1rem/1.5 "Hanken Grotesk", Arial, sans-serif; text-decoration: none; cursor: pointer; }
 .button:hover { background: #084fa6; }
@@ -35,6 +36,17 @@ img { display: block; width: 100%; height: auto; }
 .intro .lead { margin-top: 1.25rem; }
 .intro .lead + .note { margin-top: 1rem; }
 .lead { color: var(--soft); max-width: 36rem; }
+/* The home page arrives in reading order and is all there by 2.6 seconds. Without motion, it is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .opening .intro h1, .opening .intro .lead, .opening .intro .note:not(.status), .opening .first, .opening .agents, .opening #features > * { animation: arrive .7s cubic-bezier(.2, .7, .2, 1) var(--at, .1s) backwards; }
+  .opening .intro .lead { --at: .45s; }
+  .opening .intro .note { --at: .8s; }
+  .opening .first { --at: 1.15s; }
+  .opening .agents { --at: 1.55s; }
+  .opening #features > * { --at: 1.9s; }
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(1.25rem); } }
+
 /* The gradient repeats exactly once per loop, so it never jumps. Each color is dark enough to read on white. */
 .flowing { color: #0a7f4f; font-weight: 700; }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
@@ -90,8 +102,8 @@ footer { display: flex; flex-wrap: wrap; gap: .75rem 2rem; padding: 2rem var(--e
 
 .logo { display: flex; align-items: center; gap: .625rem; margin-right: auto; }
 .top .logo:hover { text-decoration: none; }
-.mark { flex: none; width: 1.75rem; height: 1.75rem; }
-.name { color: #000; font-weight: 700; font-size: 1.125rem; letter-spacing: -.01em; }
+.mark { flex: none; width: 2rem; height: 2rem; }
+.name { color: #000; font-weight: 700; font-size: 1.25rem; letter-spacing: -.01em; }
 .tag { font-weight: 400; }
 .top [aria-current] { font-weight: 500; }
 
@@ -242,8 +254,8 @@ textarea:focus { outline: 0; }
 @media (min-width: 60rem) {
   .contact { grid-template-columns: minmax(0, 1fr) auto; }
   .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .flow { position: sticky; top: 3.4rem; align-self: start; min-height: calc(100vh - 3.4rem); padding-block: 1.5rem; }
-  .playing > svg { max-height: calc(100vh - 17rem); }
+  .flow { position: sticky; top: 4.8rem; align-self: start; min-height: calc(100vh - 4.8rem); padding-block: 1.5rem; }
+  .playing > svg { max-height: calc(100vh - 18.4rem); }
 }
 @media (prefers-reduced-motion: reduce) { .flow > svg *, .flow > svg .hand { transition: none; } }
 
@@ -253,7 +265,7 @@ textarea:focus { outline: 0; }
   .belt ul + ul, .belt-toggle, .ring-toggle { display: none; }
   .ring { transition: none; }
 }
-@media (max-width: 47.99rem) { .tag { display: none; } }
+@media (max-width: 59.99rem) { .tag { display: none; } }
 @media (max-width: 30rem) and (pointer: coarse) { .side { display: none; } }
 @media (max-width: 30rem) { .top { gap: 1rem; } .top a:last-child { display: none; } }
 
