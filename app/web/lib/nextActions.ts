@@ -12,6 +12,7 @@ export type Action = { text: string; why: string; href: string; link: string };
 
 type Interview = { application_id: string; company: string; role: string | null; at: Date | null; round: number | null; prep: number; done: number };
 type Row = { company: string; application_id: string };
+type Replies = { can_ask: number; drafted: number; companies: string[] };
 type Theme = { theme: string; change_text: string; companies: (string | null)[] };
 type Age = { old_n: number; old_r: number; new_n: number; new_r: number };
 type Setup = { postings: number; applications: number; approved_resume: boolean; synced_at: Date | null };
@@ -25,7 +26,7 @@ function names(list: string[]) {
 
 export async function getNextActions(): Promise<Action[]> {
   const sql = reader();
-  const [upcoming, past, tests, theme, core, levels, age, setup] = await Promise.all([
+  const [upcoming, past, tests, replies, theme, core, levels, age, setup] = await Promise.all([
     safe(
       "upcoming interviews",
       sql<Interview[]>`
@@ -55,6 +56,14 @@ export async function getNextActions(): Promise<Action[]> {
         select company, application_id::text from career.v_follow_ups_due
          where action_type = 'submit_assessment' and company is not null and application_id is not null
          order by due_on desc limit 6`,
+    ),
+    safe(
+      "rejections to answer",
+      sql<Replies[]>`
+        select count(*) filter (where state = 'can_ask')::int as can_ask, count(*) filter (where state = 'drafted')::int as drafted,
+               coalesce(array_agg(company order by (state = 'drafted') desc, received_at desc), '{}') as companies
+          from career.v_rejection_replies
+         where state = 'drafted' or (state = 'can_ask' and received_at > now() - interval '30 days')`,
     ),
     safe(
       "top feedback theme",
@@ -137,6 +146,23 @@ export async function getNextActions(): Promise<Action[]> {
     });
   }
 
+  const r = replies.ok ? replies.data[0] : undefined;
+  if (r && r.drafted > 0) {
+    out.push({
+      text: `Read ${r.drafted === 1 ? "the reply" : `the ${r.drafted} replies`} drafted to ${names(r.companies.slice(0, r.drafted))}.`,
+      why: "You were rejected, and this address takes replies. Nothing is sent until you say yes.",
+      href: "/insights#replies",
+      link: r.drafted === 1 ? "Read the draft" : "Read the drafts",
+    });
+  } else if (r && r.can_ask > 0) {
+    out.push({
+      text: `Ask ${names(r.companies)} why you were rejected.`,
+      why: `${r.can_ask === 1 ? "This rejection" : `These ${r.can_ask} rejections`} came from an address that takes replies. Your agent can draft the email.`,
+      href: "/insights#replies",
+      link: "See who you can ask",
+    });
+  }
+
   const s = setup.ok ? setup.data[0] : undefined;
   if (s && !s.approved_resume) {
     out.push({
@@ -157,7 +183,7 @@ export async function getNextActions(): Promise<Action[]> {
   if (s && s.postings === 0) {
     out.push({
       text: "Ask your agent to refresh the job feed.",
-      why: "The first run reads several hundred public job boards and takes about 15 minutes.",
+      why: "The first run reads several hundred public job boards and takes about 15 minutes. Matches appear here as it finds them.",
       href: "/jobs",
       link: "Open the Job Feed",
     });

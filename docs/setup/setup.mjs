@@ -8,7 +8,7 @@ const all = (find, from = document) => [...from.querySelectorAll(find)];
 const form = $("form"), done = $("done"), sealed = $("sealed"), error = $("error"), status = $("status");
 const steps = all(".step").map((s) => s.id);
 const STORE = "job-search-kit-setup"; // this tab only
-const REACHED = ["Step 1, getting started", "Step 2, sharing my resume", "Step 3, approving the basics", "Step 4, applying together"];
+const REACHED = ["Step 1, sharing my resume", "Step 2, seeing my dashboard", "Step 3, approving the basics", "Step 4, applying together"];
 let unsent = false;
 let delivered = false; // sent, and not changed since
 let name = "";

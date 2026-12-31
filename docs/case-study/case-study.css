@@ -148,12 +148,14 @@ button[hidden] { display: none; }
   tbody tr + tr { border-top: 1px solid var(--line); }
   tbody tr > * { border: 0; padding: 0; }
   .c2 tbody tr > :first-child { font-weight: 500; }
-  .c3 td::before { content: attr(data-h) ": "; color: var(--ink); }
+  .c3 td::before { content: attr(data-h) ": "; font-weight: 500; }
+  .dark .c3 td::before { color: var(--paper); }
+  .light .c3 td::before { color: var(--ink); }
 }
 @media (min-width: 48rem) {
   .wide { display: block; } .small { display: none; }
   .cols .more { visibility: visible; }
-  .contents ol { grid-template: repeat(3, auto) / repeat(3, minmax(0, 1fr)); grid-auto-flow: column; }
+  .contents ol { grid-template: repeat(4, auto) / repeat(3, minmax(0, 1fr)); grid-auto-flow: column; }
   .chapter { padding-top: 8rem; scroll-margin-top: -5rem; }
   .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .totals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -193,5 +195,16 @@ button[hidden] { display: none; }
   .pair .bar { grid-template-columns: 9.5rem minmax(0, 1fr); }
   .years { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
   .sources { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2rem; }
+}
+.loop { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.75rem; }
+.loop .node:not(:last-child)::after { content: ""; position: absolute; left: 50%; top: calc(100% + .5rem); width: .5rem; height: .5rem; border: solid var(--bar, #5b6b80); border-width: 0 2px 2px 0; transform: translateX(-50%) rotate(45deg); }
+.letter { gap: .75rem; max-width: 40rem; }
+@media (min-width: 48rem) {
+  .loop { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 2.5rem; }
+  .loop .node:nth-child(4) { grid-area: 2 / 3; } .loop .node:nth-child(5) { grid-area: 2 / 2; } .loop .node:nth-child(6) { grid-area: 2 / 1; }
+  .loop .node:nth-child(-n+2)::after { left: calc(100% + 1rem); top: 50%; transform: translateY(-50%) rotate(-45deg); }
+  .loop .node:nth-child(3)::after { top: calc(100% + .875rem); }
+  .loop .node:nth-child(n+4):not(:last-child)::after { left: auto; right: calc(100% + 1rem); top: 50%; transform: translateY(-50%) rotate(135deg); }
+  .loop .node:last-child::after { content: ""; position: absolute; left: 50%; bottom: calc(100% + .875rem); width: .5rem; height: .5rem; border: solid var(--bar, #5b6b80); border-width: 0 2px 2px 0; transform: translateX(-50%) rotate(-135deg); }
 }
 @media print { .top, .skip, button { display: none; } * { print-color-adjust: exact; } .beat { break-inside: avoid; } }

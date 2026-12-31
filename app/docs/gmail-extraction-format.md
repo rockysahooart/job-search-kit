@@ -25,6 +25,8 @@ A sync only reads. Never send, reply, draft, label, archive, trash or mark anyth
 | `excerpt` | when body was read | ≤600 chars, verbatim from the body, around the sentence that shows the status |
 | `interview` | interview/screen | `{"type": "recruiter_screen|hiring_manager|portfolio_review|panel|technical|onsite|final|unknown", "scheduled_at": ISO or null, "scheduled_v": "verified|inferred"}` |
 | `contact` | a human wrote | `{"name": ..., "email": ..., "role": "recruiter|hiring manager|coordinator"}` (skip no-reply senders) |
+| `reply_to` | rejection, when present | the Reply-To address, if it isn't the sender's |
+| `replies_refused` | rejection, when stated | `true` if the email says replies aren't read or the address isn't monitored |
 | `confidence` | yes | 0.0–1.0, your confidence in classification + company + role together |
 | `classifier` | yes | `agent:extract-v1` |
 

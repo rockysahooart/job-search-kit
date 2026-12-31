@@ -41,6 +41,8 @@ All commands run from the workspace folder. `cw.py` is `python3 scripts/cw.py`.
 | "I have an interview" | `docs/interviews.md` |
 | "Who should I follow up with?" | `cw.py followups` |
 | "Why am I getting rejected?" | "Rejections" below, then the Analytics page |
+| "Which rejections can I reply to?" or "Ask them why" | `docs/rejection-replies.md` |
+| "What should I improve?" | `rejection_replies.py summary`, then the Insights page |
 | "How was my week?" | `cw.py weekly` |
 | "What's in the pipeline?" | `cw.py pipeline` |
 

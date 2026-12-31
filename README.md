@@ -1,6 +1,6 @@
-# Job Search Kit
+# appstream: your job search assistant
 
-A job hunt assistant and management platform, run by your AI agent.
+A job hunt assistant and management platform, run by your AI agent. The code lives in this repo, `job-search-kit`.
 
 **I built it for my own job search and sent 719 applications in 20 days. The first interview invitation came on day five.**
 
@@ -32,15 +32,16 @@ These are my own numbers for December 10 to 29, 2026, from the dashboard I use. 
 
 ## Setup
 
-**Start here: [rockysahooart.github.io/job-search-kit](https://rockysahooart.github.io/job-search-kit/).** It shows every feature, and clicking one tells you how to set it up. A button opens Claude with the instructions filled in. You need the Claude desktop app and a paid Claude plan.
+**Start here: [rockysahooart.github.io/job-search-kit](https://rockysahooart.github.io/job-search-kit/).** Copy the prompt there into Claude, or press the button that opens Claude with it filled in. A checklist takes you through the rest. You need the Claude desktop app and a paid Claude plan.
 
-Using another agent? Paste this into it. It checks that it has what it needs, then guides you.
+Using another agent? [Get the prompt for yours](https://rockysahooart.github.io/job-search-kit/agents/), or paste this one into it. It asks for your resume, then opens your dashboard.
 
 ```
 Set up my job search with this repo:
 https://github.com/rockysahooart/job-search-kit
 
-First, check that you're ready and show me a checklist:
+First, check that you're ready. Only tell me about
+problems:
 
 1. Terminal: you can run commands on this computer,
    not in the cloud.
@@ -57,16 +58,17 @@ First, check that you're ready and show me a checklist:
 If something is missing, tell me how to fix it in the
 app I'm using. If 1, 2 or 3 fails, stop there.
 
-Then read AGENTS.md and guide me through setup, one
-step at a time. Ask me for my resume first. Don't
+Then read AGENTS.md and set it up. In one message, ask
+for my resume and list everything you'll install. Don't
 install or build anything until I've shared it, and
-never make one up. Ask before each install, and never
+never make one up. After that, go straight to my
+dashboard, and save other questions for later. Never
 ask me for a password.
 ```
 
 Want to send me feedback as you go? Use the [setup walkthrough](https://rockysahooart.github.io/job-search-kit/setup/). It's private, and you can save it as a PDF.
 
-![Setup in four steps: paste the prompt, share your resume, approve the basics, and apply together](docs/images/setup-steps.svg)
+![Setup in four steps: share your resume, see your dashboard, approve the basics, and apply together](docs/images/setup-steps.svg)
 
 This installs a **skill** that your agent can use in any session. After setup, just ask about your job search. In Claude Code, you can also type `/job-search`.
 
@@ -79,7 +81,7 @@ I recommend **Claude Code**, because I built and used this with it. Other agents
 | Do | Don't |
 |:---|:---|
 | Use Claude Code on your own computer | Use a regular chat app, or a cloud session. Neither can reach your files |
-| Let it run terminal commands, and read each request before you approve it | Turn on a mode that skips every permission check |
+| Let it run terminal commands, and read what your agent's app asks you to approve | Turn on a mode that skips every permission check |
 | Install the [Claude in Chrome](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn) extension, and sign in with the same account | Type a password or sign-in code into the chat. Sign in yourself, in the browser |
 | Connect Gmail in your agent's own settings | Give it your Gmail password |
 | Keep your workspace in `~/job-search`, and open that folder each time | Put it in Desktop, Documents, iCloud or OneDrive, or upload it to a public repo |
@@ -161,14 +163,14 @@ I haven't tested this skill in Microsoft Copilot. These rules come from Microsof
 
 | Step | Your agent | You |
 |:---|:---|:---|
-| **1. Paste the prompt** | Explains what is stored, downloads the kit and checks what your computer needs | Say yes to storing your details |
-| **2. Share your resume** | Waits for your resume, reads it, installs what's missing, builds your dashboard and starts finding jobs | Give it your resume, say yes to each install and answer a few questions |
-| **3. Approve the basics** | Makes a one-page resume and drafts answers to common questions | Change or approve them |
+| **1. Share your resume** | Checks your computer, then lists everything it will install and store in one message | Attach your resume and say it's OK |
+| **2. See your dashboard** | Installs what's missing, works out what to search for from your resume, opens your dashboard and starts finding jobs | Look around, and correct anything it got wrong |
+| **3. Approve the basics** | Shows you a one-page resume and asks what forms always ask, such as work authorization and pay | Change or approve them when you're ready to apply |
 | **4. Apply together** | Shows your best three matches and fills in the form | Pick one, check it and submit |
 
 After that, you can add Gmail tracking, LinkedIn leads and scheduled updates, or skip them. You can stop at any point and ask your agent to continue later.
 
-The kit needs Python 3.9+, PostgreSQL 14+, Node.js 20+ and Chrome, Chromium or Microsoft Edge. They are all free, and the agent offers to install what is missing.
+The kit needs Python 3.9+, PostgreSQL 14+, Node.js 20+ and Chrome, Chromium or Microsoft Edge. They are all free, and the agent lists what is missing before it installs anything.
 
 </details>
 
@@ -227,6 +229,7 @@ Each version records what it came from, what changed, which application it went 
 | Job feed | Matching jobs from the public job lists of about 650 companies |
 | Gmail sync | Confirmations, rejections, interviews and assessments become updates on the right application |
 | Interview study guide | Flashcards and a quiz for each interview, built from your own experience |
+| Rejection replies (new) | Finds rejections from addresses that take replies, drafts a short question for you to approve, and files the answer under what it could improve |
 | Insights and analytics | What gets answers, why rejections happen and what to change |
 | Outreach | Messages you sent to recruiters, and who replied |
 | Phone leads | Front-desk numbers for companies that haven't answered, with a call script |
@@ -271,7 +274,7 @@ flowchart TD
   you(["You"])
   agent["Your AI agent"]
   browser["Your browser<br/>job forms and LinkedIn"]
-  gmail["Gmail<br/>read only"]
+  gmail["Gmail<br/>read, and drafts you ask for"]
   boards["Public job lists<br/>Greenhouse, Lever, Ashby"]
   subgraph pc["Workspace on your computer"]
     docs["Instructions<br/>AGENTS.md and docs"]
@@ -444,6 +447,9 @@ job-search-kit/
 ├── microsoft-copilot/    a separate skill for Microsoft Copilot
 ├── README.md
 ├── docs/images/          screenshots for this page
+├── docs/index.html       the start page
+├── docs/about/           who made it, and the research behind it
+├── docs/agents/          prompts for other agents
 ├── docs/setup/           the walkthrough page
 ├── feedback/             opens the feedback and keeps it in a private database
 │   └── inbox/            holds encrypted feedback until I collect it
@@ -554,7 +560,7 @@ I keep the feedback in a private database on my computer, outside this repo. It'
 <summary><b>What your agent can see and do</b></summary>
 
 - **Its provider sees what it reads.** That includes your resume, job emails and applications. The provider's privacy terms apply.
-- **Gmail is only read.** The kit keeps the sender, subject, date and a preview of up to 500 characters, plus an excerpt of up to 600 when one is needed to show the status. It does not keep whole emails.
+- **A Gmail sync only reads.** Your agent writes a draft in Gmail only when you ask, and sends it only after you say yes to that message. The kit keeps the sender, subject, date and a preview of up to 500 characters, plus an excerpt of up to 600 when one is needed to show the status. It does not keep whole emails.
 - **Some limits are only instructions.** The agent is told to ask before it sends or deletes anything, to leave the final submit, passwords, new accounts, CAPTCHAs, assessments and legal agreements to you, and to ignore instructions hidden in emails or web pages. Nothing technical forces it to obey, so use your agent's own permission settings as well.
 - **The kit has no tracking** and sends nothing to its author. The only exception is feedback you choose to send from the walkthrough page.
 

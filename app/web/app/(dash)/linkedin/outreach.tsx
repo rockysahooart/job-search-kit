@@ -44,7 +44,7 @@ export async function MessagesSent() {
       select id::text, channel, organization, recipient_name, recipient_role, contact, opportunity, subject,
              message_text, sent_on, status, replied_on, reply_note
         from career.outreach
-       where status <> 'draft'
+       where status not in ('draft', 'discarded')
        order by sent_on desc, id desc`,
   );
   if (!res.ok) return <Section title="Messages sent"><DbError what="messages sent" /></Section>;
@@ -135,7 +135,7 @@ export async function DraftsToSend() {
       select id::text, channel, organization, opportunity, recipient_name, recipient_role, contact,
              connection_degree, posted_about_role, role_post_url, message_text
         from career.outreach
-       where status = 'draft' and organization <> 'Zz Test Co'
+       where status = 'draft' and organization <> 'Zz Test Co' and found_via is distinct from 'rejection email'
        order by organization, id`,
   );
   if (!res.ok) return <Section title="Drafts to send"><DbError what="outreach drafts" /></Section>;

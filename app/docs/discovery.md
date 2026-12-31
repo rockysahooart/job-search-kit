@@ -9,7 +9,7 @@ python3 scripts/job_discovery.py feed
 python3 scripts/job_discovery.py runs
 ```
 
-A full run takes about ten minutes.
+A full run takes about 15 minutes. It reads the companies with the most openings first and saves matches as it goes, so some show up early.
 
 ## What counts as a match
 
@@ -29,7 +29,7 @@ No matches is a real result. Widen `titles`, the years or the age, then run it a
 
 ## More companies
 
-Add to `boards` in `config/discovery.json`. The token is the company's name in its job-board address, such as `stripe` in `boards.greenhouse.io/stripe`.
+Add to `boards`, anywhere in the list, in `config/discovery.json`. The token is the company's name in its job-board address, such as `stripe` in `boards.greenhouse.io/stripe`.
 
 Jobs found anywhere else go in with `cw.py posting --company C --title T --url URL`.
 

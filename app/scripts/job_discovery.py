@@ -115,18 +115,33 @@ def kw_hit(text, kw):
     return kw in text
 
 
+def place_hit(text, place):
+    """Whole words only, so 'india' is not found in Indiana, nor 'mexico' in New Mexico."""
+    return re.search(rf"(?<![a-z])(?<!new ){re.escape(place)}(?![a-z])", text) is not None
+
+
+# Short names and regions that include a country, so someone who lives there still sees those jobs.
+ALSO = {
+    "australia": ["au", "anz", "apac"], "new zealand": ["nz", "anz", "apac"], "india": ["apac"], "singapore": ["apac"], "japan": ["apac"],
+    "united kingdom": ["uk", "emea", "europe"], "canada": ["amer"], "united states": ["amer"],
+    **{c: ["eu", "emea", "europe"] for c in ("ireland", "germany", "france", "spain", "portugal", "netherlands", "italy", "poland", "austria",
+                                              "sweden", "denmark", "finland", "romania", "greece", "hungary", "estonia")},
+}
+
+
 WORDNUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
-YEARS_RE = re.compile(r"\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\s*\+?\s*(?:\(\d+\)\s*)?(?:(?:-|–|to)\s*\d{1,2}\s*\+?\s*)?years?\b([^.;\n]{0,80})", re.I)
+YEARS = r"\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\s*\+?\s*(?:\(\d+\)\s*)?(?:(?:-|–|to)\s*\d{1,2}\s*\+?\s*)?years?\b"
+YEARS_RE = re.compile(YEARS + r"([^.;\n]{0,80})", re.I)
+# The other way round: "support experience (3+ years)" or "Experience: at least 3 years".
+YEARS_AFTER_RE = re.compile(r"\bexperience\b[^.;:(\n]{0,40}[(:]\s*(?:at least |a? ?minimum (?:of )?|min\.? )?" + YEARS, re.I)
 
 
 def years_required(text):
     """Lowest bar a posting sets for years of experience, or None. Takes the largest stated minimum
     whose phrase mentions experience, so '2+ years with SQL ... 5+ years of experience in analytics' reads 5."""
     best = None
-    for m in YEARS_RE.finditer(text or ""):
-        tail = m.group(2).lower()
-        if not re.search(r"experience|\bas an?\b|\bworking\b", tail):
-            continue
+    stated = [m for m in YEARS_RE.finditer(text or "") if re.search(r"experience|\bas an?\b|\bworking\b", m.group(2).lower())]
+    for m in stated + list(YEARS_AFTER_RE.finditer(text or "")):
         n = WORDNUM.get(m.group(1).lower()) or int(m.group(1)) if not m.group(1).isdigit() else int(m.group(1))
         if 1 <= n <= 12:
             best = n if best is None else max(best, n)
@@ -138,6 +153,7 @@ def load_config():
     cfg, me = json.loads(CONFIG.read_text(encoding="utf-8-sig")), cwlib.settings()
     rules = me.get("search") or {}
     mine = [t.lower() for t in (rules.get("country_terms") or []) + (rules.get("home_terms") or [])]
+    mine += [a for t in mine + [(me.get("country") or "").lower()] for a in ALSO.get(t, [])]
     if not me.get("titles"):
         sys.exit("config/settings.json has no job titles to look for")
     return {"boards": cfg["boards"], "titles": [t.lower() for t in me["titles"]], "city": me.get("city") or "home",
@@ -170,7 +186,8 @@ def match(job, cfg):
     hybrid = job.get("work_mode") == "hybrid" or "hybrid" in loc
     in_country = any(re.search(rf"(?<![a-z]){re.escape(t)}(?![a-z])", loc) for t in cfg["country"])
     country_only = any(x in cfg["country"] for x in parts)
-    elsewhere = any(kw_hit(loc, r) for r in cfg["elsewhere"]) and not in_country
+    # Some postings name their region only in the title, such as "Support Engineer (APAC)".
+    elsewhere = any(place_hit(f"{loc} | {title}", r) for r in cfg["elsewhere"]) and not in_country
     if home:
         loc_reason = f"near {cfg['city']}"
     elif remote and cfg.get("accept_remote", True) and not elsewhere:

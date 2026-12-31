@@ -1,0 +1,4 @@
+These icons come from Lobe Icons 1.107.0 (https://github.com/lobehub/lobe-icons), Copyright (c) LobeHub, under the MIT License:
+https://github.com/lobehub/lobe-icons/blob/master/LICENSE
+
+The names and logos belong to their owners. They show which agents the kit can work with, and don't mean the companies endorse it.

@@ -60,9 +60,15 @@ def arr(items):
 def month(s):
     if not s:
         return "null::date"
+    if re.fullmatch(r"\d{4}", s):  # only a year is known; year_only keeps the dashboard from showing a month
+        return f"'{s}-01-01'::date"
     if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", s):
-        sys.exit(f"dates in config/profile.json are YYYY-MM, not {s!r}")
+        sys.exit(f"dates in config/profile.json are YYYY-MM, or YYYY when the resume gives only a year, not {s!r}")
     return f"'{s}-01'::date"
+
+
+def year_only(r):
+    return arr([k for k in ("start", "end") if len(r.get(k) or "") == 4])
 
 
 def target_pattern(titles):
@@ -110,17 +116,17 @@ def apply(_):
         sql.append(upsert("profile_experience", "key", {
             "key": lit(r["key"]), "kind": lit(r.get("kind") or "employment"), "title": lit(r["title"]),
             "organization": lit(r["organization"]), "client": lit(r.get("client")), "location": lit(r.get("location")),
-            "start_month": month(r["start"]), "end_month": month(r.get("end")), "employment_type": lit(r.get("employment_type")),
+            "start_month": month(r["start"]), "end_month": month(r.get("end")), "year_only": year_only(r), "employment_type": lit(r.get("employment_type")),
             "description": lit(r.get("description")), "bullets": lit(bullets), "sort_order": str(i), "source_ref": pref}))
     for r in prof.get("education") or []:
         sql.append(upsert("profile_education", "key", {
-            "key": lit(r["key"]), "institution": lit(r["institution"]), "degree": lit(r["degree"]), "field": lit(r.get("field")),
+            "key": lit(r["key"]), "institution": lit(r.get("institution")), "degree": lit(r["degree"]), "field": lit(r.get("field")),
             "location": lit(r.get("location")), "start_month": month(r.get("start")), "end_month": month(r.get("end")),
-            "source_ref": pref}))
+            "year_only": year_only(r), "source_ref": pref}))
     for r in prof.get("certifications") or []:
         sql.append(upsert("profile_certifications", "key", {
-            "key": lit(r["key"]), "name": lit(r["name"]), "issuer": lit(r["issuer"]), "start_month": month(r.get("start")),
-            "end_month": month(r.get("end")), "in_progress": lit(bool(r.get("in_progress"))), "source_ref": pref}))
+            "key": lit(r["key"]), "name": lit(r["name"]), "issuer": lit(r.get("issuer")), "start_month": month(r.get("start")),
+            "end_month": month(r.get("end")), "in_progress": lit(bool(r.get("in_progress"))), "year_only": year_only(r), "source_ref": pref}))
     for cat, items in (prof.get("skills") or {}).items():
         sql.append(upsert("profile_skills", "key", {
             "key": lit(re.sub(r"[^a-z0-9]+", "_", cat.lower())), "category": lit(cat), "items": arr(items), "source_ref": pref}))
