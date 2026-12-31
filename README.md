@@ -2,7 +2,7 @@
 
 A job hunt assistant and management platform, run by your AI agent. The code lives in this repo, `job-search-kit`.
 
-**I built it for my own job search and sent 719 applications in 20 days. The first interview invitation came on day five.**
+**I built it for my own job search and got 10 callbacks in 2 weeks of using it.** An earlier version, which I worked on for over two years with ChatGPT and an Excel spreadsheet, helped me land my last two offers.
 
 You talk to your agent in plain words. It finds jobs, fills in applications, tailors your resume, reads your job emails and prepares you for interviews. A private dashboard on your own computer shows where everything stands and what needs you.
 
@@ -26,11 +26,11 @@ I'm a product designer, and I built this while I was unemployed and looking for 
 
 **My first 20 days with it**
 
-| 719 applications | 8 callbacks | 4 days |
+| 719 applications | 10 callbacks | 4 days |
 |:---:|:---:|:---:|
-| to 689 companies, about 36 a day | 3 interview invitations and 5 assessments | to my first interview invitation |
+| to 689 companies, about 36 a day | in 2 weeks of using it | to my first interview invitation |
 
-These are my own numbers for December 10 to 29, 2026, from the dashboard I use. They count every application I sent, including the ones the agent didn't fill in. Most are still waiting for an answer.
+These are my own numbers for December 10 to 29, 2026, from the dashboard I use. They count every application I sent, including the ones the agent didn't fill in. Most are still waiting for an answer. The callback count was updated on December 31. The two offers came from the earlier version, before these dates.
 
 ## Setup
 

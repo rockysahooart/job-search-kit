@@ -125,6 +125,7 @@ footer { display: flex; flex-wrap: wrap; gap: .75rem 2rem; padding: 2rem var(--e
 .paste .icon:hover { border-color: var(--blue); background: var(--blue); }
 textarea { display: block; width: 100%; margin: 0; padding: 1rem; border: 0; background: transparent; color: var(--ink); font: inherit; resize: none; }
 textarea:focus { outline: 0; }
+.lead + p:not([class]) { margin-top: 1rem; }
 #prompt { max-height: 21rem; overflow-y: auto; overscroll-behavior: auto; }
 .said:not(:empty) { padding: 0 1rem .875rem; font-weight: 500; }
 
