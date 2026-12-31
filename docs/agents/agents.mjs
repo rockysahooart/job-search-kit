@@ -19,16 +19,19 @@ addEventListener("popstate", () => show(false));
 show(false);
 
 // The setup animation. The drawing starts finished, so it still makes sense if this never runs.
-const flow = document.querySelector(".flow"), toggle = flow.querySelector(".flow-toggle"), caption = flow.querySelector(".now-step"), hand = flow.querySelector(".hand");
+const flow = document.querySelector(".flow"), toggle = flow.querySelector(".flow-toggle"), caption = flow.querySelector(".now-step"), hand = flow.querySelector(".hand"), tap = flow.querySelector(".tap");
 const steps = [...flow.querySelectorAll(".flow-steps li")];
 const parts = [...flow.querySelectorAll("[data-in]")].map((el) => [el, el.dataset.in.split(" ").map((range) => range.split("-").map(Number))]);
+const map = document.getElementById("map");
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 let step = 0, timer, paused = false, seen = false;
 function draw() {
   parts.forEach(([el, ranges]) => el.classList.toggle("on", ranges.some(([from, to]) => step >= from && step <= to)));
-  const now = steps[Math.max(step - 1, 0)], [x, y] = step ? now.dataset.hand.split(" ") : [540, 30];
+  const now = steps[Math.max(step - 1, 0)], [x, y] = step ? now.dataset.hand.split(" ") : [640, 330];
   hand.style.transform = `translate(${x}px, ${y}px)`;
   caption.textContent = now.textContent;
+  if (step && "tap" in now.dataset && !paused && !still.matches)
+    tap.animate([{ transform: "scale(.3)", opacity: .9 }, { transform: "scale(1.3)", opacity: 0 }], { duration: 450, delay: 550 });
 }
 function play() {
   clearTimeout(timer);
@@ -37,7 +40,7 @@ function play() {
   toggle.hidden = caption.hidden = !moving;
   if (!moving) step = steps.length;
   draw();
-  if (!moving || paused || !seen || document.hidden) return;
+  if (!moving || paused || !seen || map.open || document.hidden) return;
   timer = setTimeout(() => { step = (step + 1) % (steps.length + 1); play(); }, step ? Number(steps[step - 1].dataset.ms) : 400);
 }
 toggle.addEventListener("click", () => {
@@ -49,3 +52,8 @@ toggle.addEventListener("click", () => {
 new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; play(); }).observe(flow);
 document.addEventListener("visibilitychange", play);
 still.addEventListener("change", play);
+// The six steps on one arrow. The animation waits while they are open.
+document.getElementById("open-map").addEventListener("click", () => { map.showModal(); play(); });
+map.querySelector(".close").addEventListener("click", () => map.close());
+map.addEventListener("click", (event) => { if (event.target === map) map.close(); });
+map.addEventListener("close", play);
