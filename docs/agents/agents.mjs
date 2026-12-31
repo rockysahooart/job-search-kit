@@ -19,23 +19,26 @@ addEventListener("popstate", () => show(false));
 show(false);
 
 // The setup animation. The drawing starts finished, so it still makes sense if this never runs.
-const flow = document.querySelector(".flow"), toggle = flow.querySelector(".flow-toggle"), caption = flow.querySelector(".now-step");
-const names = [...flow.querySelectorAll(".flow-steps li")].map((li) => li.textContent);
+const flow = document.querySelector(".flow"), toggle = flow.querySelector(".flow-toggle"), caption = flow.querySelector(".now-step"), hand = flow.querySelector(".hand");
+const steps = [...flow.querySelectorAll(".flow-steps li")];
+const parts = [...flow.querySelectorAll("[data-in]")].map((el) => [el, el.dataset.in.split(" ").map((range) => range.split("-").map(Number))]);
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 let step = 0, timer, paused = false, seen = false;
 function draw() {
-  names.forEach((_, i) => flow.classList.toggle(`s${i + 1}`, i < step));
-  caption.textContent = names[Math.max(step - 1, 0)];
+  parts.forEach(([el, ranges]) => el.classList.toggle("on", ranges.some(([from, to]) => step >= from && step <= to)));
+  const now = steps[Math.max(step - 1, 0)], [x, y] = step ? now.dataset.hand.split(" ") : [540, 30];
+  hand.style.transform = `translate(${x}px, ${y}px)`;
+  caption.textContent = now.textContent;
 }
 function play() {
   clearTimeout(timer);
   const moving = !still.matches;
   flow.classList.toggle("playing", moving);
   toggle.hidden = caption.hidden = !moving;
-  if (!moving) step = names.length;
+  if (!moving) step = steps.length;
   draw();
   if (!moving || paused || !seen || document.hidden) return;
-  timer = setTimeout(() => { step = (step + 1) % (names.length + 1); play(); }, step === names.length ? 2200 : step ? 1200 : 500);
+  timer = setTimeout(() => { step = (step + 1) % (steps.length + 1); play(); }, step ? Number(steps[step - 1].dataset.ms) : 400);
 }
 toggle.addEventListener("click", () => {
   paused = !paused;
