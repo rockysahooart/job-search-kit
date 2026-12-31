@@ -143,12 +143,12 @@ export default async function LinkedInLeadsPage({
           <div className="table-wrap stack">
             <table className="fit-table">
               <colgroup>
-                <col style={{ width: "22%" }} />
-                <col style={{ width: "15%" }} />
                 <col style={{ width: "19%" }} />
-                <col />
-                <col style={{ width: "150px" }} />
-                <col style={{ width: "170px" }} />
+                <col style={{ width: "15%" }} />
+                <col style={{ width: "17%" }} />
+                <col style={{ width: "19%" }} />
+                <col style={{ width: "15%" }} />
+                <col style={{ width: "15%" }} />
               </colgroup>
               <thead>
                 <tr>

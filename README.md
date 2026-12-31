@@ -32,9 +32,9 @@ These are my own numbers for December 10 to 29, 2026, from the dashboard I use. 
 
 ## Setup
 
-**First time?** Open the [setup walkthrough](https://rockysahooart.github.io/job-search-kit/setup/) next to your agent. It tells you what to do at each step, and you can send me private feedback as you go. You can also save the whole thing, with your answers, as a PDF.
+**Start here: [rockysahooart.github.io/job-search-kit](https://rockysahooart.github.io/job-search-kit/).** It shows every feature, and clicking one tells you how to set it up. A button opens Claude with the instructions filled in. You need the Claude desktop app and a paid Claude plan.
 
-Or paste this into your AI agent. It checks that it has what it needs, then guides you.
+Using another agent? Paste this into it. It checks that it has what it needs, then guides you.
 
 ```
 Set up my job search with this repo:
@@ -63,6 +63,8 @@ install or build anything until I've shared it, and
 never make one up. Ask before each install, and never
 ask me for a password.
 ```
+
+Want to send me feedback as you go? Use the [setup walkthrough](https://rockysahooart.github.io/job-search-kit/setup/). It's private, and you can save it as a PDF.
 
 ![Setup in four steps: paste the prompt, share your resume, approve the basics, and apply together](docs/images/setup-steps.svg)
 

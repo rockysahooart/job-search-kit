@@ -317,8 +317,10 @@ export default async function ProfilePage() {
 
       <Section title="Application answers" aside="Only approved answers are filled automatically">
         <div className="notice">
-          Sensitive questions (EEO, gender, race and ethnicity, disability, veteran status, legal attestations,
-          background-check consent, non-competes) are <strong>always left for you</strong>, even if an answer is stored.
+          <p>
+            Sensitive questions (EEO, gender, race and ethnicity, disability, veteran status, legal attestations,
+            background-check consent, non-competes) are <strong>always left for you</strong>, even if an answer is stored.
+          </p>
         </div>
         {!answers.ok ? (
           <DbError what="answers" />
