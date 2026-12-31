@@ -57,3 +57,9 @@ document.getElementById("open-map").addEventListener("click", () => { map.showMo
 map.querySelector(".close").addEventListener("click", () => map.close());
 map.addEventListener("click", (event) => { if (event.target === map) map.close(); });
 map.addEventListener("close", play);
+map.querySelector(".to-agents").addEventListener("click", (event) => {
+  event.preventDefault();
+  map.close();
+  document.getElementById("choose").scrollIntoView({ block: "center" });
+  links[0].focus({ preventScroll: true });
+});
