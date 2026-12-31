@@ -4,6 +4,7 @@ import { DbError, Empty, Section } from "@/components/ui";
 
 type Feedback = {
   theme: string;
+  area: string | null;
   kind: "critique" | "strength";
   phrases: string[];
   companies: string[];
@@ -19,7 +20,7 @@ const STATUS: Record<Feedback["change_status"], string> = {
 };
 
 const FEEDBACK_SQL = `
-  select theme, kind,
+  select theme, kind, min(f.area) as area,
          array_agg(distinct phrase) as phrases,
          array_agg(distinct c.name) as companies,
          count(distinct f.gmail_message_id)::int as emails,
@@ -41,7 +42,7 @@ export async function FeedbackThemes() {
     <ul className="feedback">
       {items.map((r) => (
         <li key={r.theme}>
-          <span className="fb-theme">{r.theme}</span>
+          <span className="fb-theme">{r.theme}{r.area && r.area !== "other" ? <span className="muted"> · {r.area}</span> : null}</span>
           <span className={`fb-status fb-${r.change_status}`}>{STATUS[r.change_status]}</span>
           <span className="fb-said">
             {r.phrases.map((p) => `“${p}”`).join(", ")} · {r.companies.filter(Boolean).join(", ")}, {r.emails} {r.emails === 1 ? "email" : "emails"}

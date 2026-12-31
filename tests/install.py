@@ -90,6 +90,9 @@ def _():
             d.update(change)
         else:
             d["experience"][0]["bullets"] = [TEXT]
+            # what many resumes leave out: a school, a course provider and the month
+            d["education"][0].update(institution=None, degree="High school diploma", start=None, end="2022")
+            d["certifications"] = [{"key": "course", "name": "Beginner IT course", "issuer": None, "in_progress": True}]
         # with a byte-order mark, as Windows PowerShell writes it
         (W / "config" / f"{f}.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8-sig")
     run("scripts/setup.py", "local", "--port", "54399")
@@ -116,6 +119,7 @@ def _():
     need((W / "resumes" / "base-v1" / "Zoe_Lukasz_Resume.pdf").read_bytes()[:5] == b"%PDF-", "not a PDF")
     text = (W / "resumes" / "base-v1" / "Zoe_Lukasz_Resume.txt").read_text(encoding="utf-8")
     need(NAME in text and "café" in text, f"accents were lost: {text[:300]}")
+    need("High school diploma" in text and "2022" in text and "None" not in text, f"a missing school or month: {text[:900]}")
     stored = sql("select file_pdf, file_txt from career.resume_versions")
     need("resumes/base-v1/Zoe_Lukasz_Resume.pdf" in stored and "\\" not in stored, stored)
     need(not list((W / "data").glob("print-*")) or os.name == "nt", "temporary files left behind")
@@ -146,6 +150,42 @@ def _():
     run("scripts/cw.py", "interview-add", aid, "--at", at, "--type", "hiring_manager", "--with", NAME, "--evidence", "Calendar invite")
 
 
+@step("rejections that take replies are found, drafted and learned from")
+def _():
+    def mail(n, who, sender, **more):
+        return json.dumps({"message_id": f"19b2f0c4a7d31e{n:02d}", "thread_id": f"19b2f0c4a7d31e{n:02d}", "date": more.pop("date", datetime.now().strftime("%Y-%m-%dT%H:%M:%SZ")),
+                           "from": sender, "subject": f"Your application to {who}", "snippet": f"Thank you for applying to {who} as a Data Analyst. We have decided to move forward with others.",
+                           "classification": "rejection", "company": who, "role": "Data Analyst", "confidence": 0.9, "classifier": "agent:extract-v1", **more})
+    def sync(name, *lines):
+        rid = str(json.loads(run("scripts/gmail_sync.py", "start", "--mode", "backfill", "--after", "2026-01-01"))["run_id"])
+        (W / name).write_text("\n".join(lines), encoding="utf-8")
+        run("scripts/gmail_sync.py", "ingest", "--run", rid, name)
+        run("scripts/gmail_sync.py", "finish", "--run", rid)
+    sync("m1.jsonl", mail(10, "Harborlight", "Sam Lee <sam@harborlight.example>"), mail(11, "Quillworks", "Quillworks <no-reply@quillworks.example>"),
+         mail(12, "Fernbank", "Fernbank <fernbank@myworkday.com>"), mail(13, "Oakline", "Oakline <no-reply@greenhouse-mail.io>", reply_to="Careers <careers@oakline.example>"),
+         mail(14, "Tidewell", "Ana <ana@tidewell.example>", replies_refused=True))
+    out = run("scripts/rejection_replies.py", "list")
+    need("sam@harborlight.example" in out and "careers@oakline.example" in out, "a rejection that takes replies was missed: " + out)
+    need(not any(w in out for w in ("Quillworks", "Fernbank", "Tidewell")), "an address nobody reads was listed: " + out)
+    ids = {r["company"]: str(r["application_id"]) for r in json.loads(run("scripts/cw.py", "--json", "sql", "select application_id, company from career.v_rejection_replies"))}
+    (W / "ask.txt").write_text("Hi Sam, was there one thing that would have made it stronger?", encoding="utf-8")
+    need("nobody reads" in run("scripts/rejection_replies.py", "draft", ids["Quillworks"], "--message-file", "ask.txt", ok=False), "drafted to a no-reply address")
+    need("no draft" in run("scripts/rejection_replies.py", "sent", ids["Harborlight"], ok=False), "recorded a message that was never drafted")
+    need("Not sent" in run("scripts/rejection_replies.py", "draft", ids["Harborlight"], "--message-file", "ask.txt"), "draft")
+    need("Read the reply drafted to Harborlight" in get("/insights")[1].replace("<!-- -->", "") and "Draft, not sent" in get("/insights")[1], "the draft is not on the dashboard")
+    run("scripts/rejection_replies.py", "draft", ids["Oakline"], "--message-file", "ask.txt")
+    run("scripts/rejection_replies.py", "discard", ids["Oakline"])
+    run("scripts/rejection_replies.py", "skip", ids["Oakline"], "--why", "not now")
+    need("Oakline" not in run("scripts/rejection_replies.py", "list"), "a skipped rejection came back")
+    run("scripts/rejection_replies.py", "sent", ids["Harborlight"])
+    sync("m2.jsonl", json.dumps({**json.loads(mail(20, "Harborlight", "Sam Lee <sam@harborlight.example>")), "thread_id": "19b2f0c4a7d31e10",
+                                 "date": (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ"), "classification": "status_update"}))
+    run("scripts/rejection_replies.py", "feedback", ids["Harborlight"], "--area", "portfolio", "--theme", "Your role", "--phrase", "hard to see your role", "--change", "Open each case study with my role")
+    page = get("/insights")[1]
+    need("They answered" in page and "hard to see your role" in page, "the answer is not on the dashboard")
+    need("portfolio" in run("scripts/rejection_replies.py", "summary"), "summary")
+
+
 @step("every dashboard page opens")
 def _():
     pages = ["/", "/jobs", "/queue", "/applications", "/account-leads", "/leads", "/linkedin", "/easy-apply", "/resumes", "/insights", "/analytics", "/study",
@@ -157,7 +197,26 @@ def _():
             raise RuntimeError(f"{p}: {err}")
     need("Brightwater" in get("/")[1], "the interview is missing on Overview")
     need("Société Générique" in get("/account-leads")[1], "the lead is missing")
+    profile = get("/profile")[1]
+    need("High school diploma" in profile and "2022" in profile and "Jan 2022" not in profile, "a date with only a year")
     return f"{len(pages)} pages"
+
+
+@step("the job feed skips other regions and jobs that ask for too much")
+def _():
+    (W / "match.py").write_text("""import sys
+sys.path.insert(0, "scripts")
+import job_discovery as d
+from resume import headline
+cfg = {**d.load_config(), "titles": ["support"], "max_years_required": 2}
+def ok(title, loc, text=""):
+    return d.match({"title": title, "location": loc, "text": text, "posted": None}, cfg) is not None
+assert ok("Support", "Remote") and ok("Support", "Remote, Indiana") and ok("Support", "Remote", "2-4 years of support experience")
+assert not ok("Support (APAC)", "Remote") and not ok("Support", "-REMOTE, AU-") and not ok("Support", "Remote - India")
+assert not ok("Support", "Remote", "Proven support experience (3+ years): you know the tools")
+assert headline("IT support specialist") == headline("it support specialist") == "IT Support Specialist"
+""", encoding="utf-8")
+    run("match.py")
 
 
 @step("the job feed reads a live job board")

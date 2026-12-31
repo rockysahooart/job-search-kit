@@ -20,13 +20,13 @@ If you can't save files, give the user the text or table to save.
 
 ## Set up, in four steps
 
-Ask one question at a time. Say where they are, for example "Step 2 of 4". Recommend a default, so they can just say yes.
+Ask as little as possible. The only things you need to begin are their resume and one OK. Work the rest out from the resume, say what you assumed, and let them correct it.
 
-**1. Get started.** Say what will be stored and where, and that Copilot will be able to read it. Get a yes before going on.
+**1. Share your resume.** In one message, ask for it, say what will be stored and where, and say that Copilot will be able to read it. Sharing it means they agree. Don't create any files without it, and never make one up.
 
-**2. Share your resume.** This is required, so wait for it. Don't create any files without it, and never make one up. Read it first. Then ask only for what it doesn't say: the job titles and places they want, whether remote is fine, the most years a posting may ask for, work authorization, start date and salary answer. Then create the `Job Search` folder with `Tracker.xlsx`, `Profile.docx` and a `Resumes` folder, and save the answers in `Profile.docx`.
+**2. See your tracker.** Create the `Job Search` folder with `Tracker.xlsx`, `Profile.docx` and a `Resumes` folder, without stopping to ask more. Fill in `Profile.docx` from the resume, with your best guess at job titles, places and years of experience. Never guess work authorization, sponsorship, pay or start date. Open the tracker for them and say what you assumed.
 
-**3. Approve the basics.** Make a one-page resume and draft answers to common questions. Change them until the user approves. Nothing goes out before that.
+**3. Approve the basics.** When they want to apply, show them a one-page resume and ask about work authorization, sponsorship, start date and pay, all in one message. Change it until they approve. Nothing goes out before that.
 
 **4. Apply together.** Suggest up to three matching jobs, or use a posting they share. Do the first application with them.
 

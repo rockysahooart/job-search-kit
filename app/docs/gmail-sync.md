@@ -12,7 +12,8 @@ Reading is all a sync does. Never send, reply, draft, label, archive, trash or m
 4. Write one JSON line per message to `data/gmail/inbox/run-<id>-<part>.jsonl`, in the format of `docs/gmail-extraction-format.md`, then check it: `python3 scripts/gmail_sync.py validate <files>`.
 5. `python3 scripts/gmail_sync.py ingest --run <id> <files>`, then `python3 scripts/gmail_sync.py finish --run <id>`. Run `finish` even when there was no new mail.
 6. For each new interview, follow `docs/interviews.md`: add the call link, the checklist and the study guide.
-7. Tell the user what changed: new applications, status changes, interviews, and anything in `career.v_needs_review`.
+7. Run `python3 scripts/rejection_replies.py list`. If a new rejection can be answered, tell the user and offer to draft a question (`docs/rejection-replies.md`).
+8. Tell the user what changed: new applications, status changes, interviews, and anything in `career.v_needs_review`.
 
 ## What keeps it safe to repeat
 
@@ -41,4 +42,4 @@ Matches from rules 2 and 3 are marked `inferred`. The latest event sets the stat
 
 ## Written feedback
 
-When a person replies with real feedback, add one row per theme to `career.feedback_items`: `application_id`, `gmail_message_id`, `received_on`, `kind` (`critique` or `strength`), `theme`, `phrase` (a few words, never the whole email), `change_text` (what the user will change) and `change_status` (`planned`, `in_progress`, `addressed`). Overview and Insights suggest the open change that the most emails mention.
+When a person replies with real feedback, save one row per theme with `rejection_replies.py feedback` (`docs/rejection-replies.md`). The rows are in `career.feedback_items`: `application_id`, `gmail_message_id`, `received_on`, `area`, `kind` (`critique` or `strength`), `theme`, `phrase` (a few words, never the whole email), `change_text` (what the user will change) and `change_status` (`planned`, `in_progress`, `addressed`). Overview and Insights suggest the open change that the most emails mention.

@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex">
   <meta name="color-scheme" content="light dark">
-  <title>Set up your job search</title>
-  <link rel="icon" href="data:,">
+  <title>Set up appstream</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M3%206c11%200%209%2010%2020%2010M3%2016h20M3%2026c11%200%209-10%2020-10%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2216%22%20r%3D%224.5%22/%3E%3C/svg%3E">
   <link rel="stylesheet" href="setup.css">
 </head>
 <body>
@@ -19,8 +19,8 @@
       <nav aria-label="Setup steps">
         <ol>
           <li><a href="#ready" data-go="ready">Before you start</a></li>
-          <li><a href="#start" data-go="start">Get started</a></li>
-          <li><a href="#resume" data-go="resume">Share your resume</a></li>
+          <li><a href="#start" data-go="start">Share your resume</a></li>
+          <li><a href="#resume" data-go="resume">See your dashboard</a></li>
           <li><a href="#basics" data-go="basics">Approve the basics</a></li>
           <li><a href="#apply" data-go="apply">Apply together</a></li>
           <li><a href="#finish" data-go="finish">Finish</a></li>
@@ -34,7 +34,7 @@
       <form id="form" novalidate autocomplete="off">
         <section class="step" id="ready" aria-labelledby="ready-title">
           <h2 id="ready-title" tabindex="-1">Before you start</h2>
-          <p>This page walks you through setting up the Job Search Kit. Your agent does most of the work, and I'll tell you what to do at each step.</p>
+          <p>This page walks you through setting up appstream. Your agent does most of the work, and I'll tell you what to do at each step.</p>
           <p>You're one of the first people to try it. After each step I'll ask how it went, so I can fix problems for the next person. You can skip any question.</p>
           <h3>Have these ready</h3>
           <ul class="do">
@@ -73,18 +73,18 @@
           <div class="actions move"><button class="button" type="button" data-go="start">Start setup</button></div>
         </section>
         <section class="step" id="start" aria-labelledby="start-title">
-          <h2 id="start-title" tabindex="-1">Step 1 of 4: Get started</h2>
+          <h2 id="start-title" tabindex="-1">Step 1 of 4: Share your resume</h2>
           <ol class="do">
             <li>Open your agent and start a new session <strong>on this computer</strong>. A cloud session can't set it up.</li>
             <li>Copy the prompt below and paste it into your agent.</li>
-            <li>Your agent shows you a checklist. If something is missing, it tells you how to fix it.</li>
-            <li>It explains what it will store on your computer. Read that before you say yes.</li>
-            <li>Read each request to run a command before you approve it.</li>
+            <li>Your agent asks for your resume and lists what it will install and store. Read the list.</li>
+            <li>If you're OK with it, attach your resume or paste the text. If not, say what to leave out.</li>
           </ol>
           <div class="prompt"><pre id="prompt" tabindex="0" aria-label="The setup prompt">Set up my job search with this repo:
 https://github.com/rockysahooart/job-search-kit
 
-First, check that you&#x27;re ready and show me a checklist:
+First, check that you&#x27;re ready. Only tell me about
+problems:
 
 1. Terminal: you can run commands on this computer,
    not in the cloud.
@@ -101,13 +101,15 @@ First, check that you&#x27;re ready and show me a checklist:
 If something is missing, tell me how to fix it in the
 app I&#x27;m using. If 1, 2 or 3 fails, stop there.
 
-Then read AGENTS.md and guide me through setup, one
-step at a time. Ask me for my resume first. Don&#x27;t
+Then read AGENTS.md and set it up. In one message, ask
+for my resume and list everything you&#x27;ll install. Don&#x27;t
 install or build anything until I&#x27;ve shared it, and
-never make one up. Ask before each install, and never
+never make one up. After that, go straight to my
+dashboard, and save other questions for later. Never
 ask me for a password.</pre><button class="button" id="copy-prompt" type="button">Copy the prompt</button><p id="prompt-status" role="status"></p></div>
           <div class="note"><p><strong>Never type a password or sign-in code into the chat.</strong> If your agent asks for one, say no and tell me about it below.</p></div>
-          <p>Go to the next step when your agent asks for your resume.</p>
+          <p>Your agent keeps a copy of your resume in its folder on your computer. The company that makes your agent also processes it, so check that you're comfortable with its privacy settings.</p>
+          <p>Go to the next step when you've shared your resume.</p>
           <h3>Tell me how it went</h3>
           <div class="questions">
             <div class="question" data-q="story">
@@ -119,20 +121,18 @@ ask me for a password.</pre><button class="button" id="copy-prompt" type="button
               <textarea class="field" id="start-stuck" rows="3"></textarea>
             </div>
           </div>
-          <div class="actions move"><button class="button" type="button" data-go="resume">Next: share your resume</button><button class="button quiet" type="button" data-go="ready">Back</button><button class="button quiet" type="button" data-stop="1">I stopped here</button></div>
+          <div class="actions move"><button class="button" type="button" data-go="resume">Next: see your dashboard</button><button class="button quiet" type="button" data-go="ready">Back</button><button class="button quiet" type="button" data-stop="1">I stopped here</button></div>
         </section>
         <section class="step" id="resume" aria-labelledby="resume-title">
-          <h2 id="resume-title" tabindex="-1">Step 2 of 4: Share your resume</h2>
-          <div class="note"><p><strong>Your agent must ask for your resume before it installs or builds anything.</strong> If it goes ahead without it, tell it: "Stop. Ask me for my resume first."</p></div>
+          <h2 id="resume-title" tabindex="-1">Step 2 of 4: See your dashboard</h2>
+          <div class="note"><p><strong>Your agent shouldn't have more questions for you yet.</strong> If it starts asking about pay or work authorization, tell it: "Show me the dashboard first."</p></div>
           <ol class="do">
-            <li>Give your agent your resume. Attach the file, or paste the text into the chat.</li>
-            <li>It lists any programs it needs to install. Check what each one is for, then say yes.</li>
-            <li>Answer its questions about the jobs you want, where you can work and your work authorization.</li>
-            <li>It reads back a short summary of you. Correct anything that's wrong.</li>
-            <li>Wait while it builds your dashboard. It opens at <strong>localhost:4311</strong>, which only works on your computer.</li>
+            <li>Wait a few minutes while it builds your dashboard. The app you use may ask you to approve commands. Read each one first.</li>
+            <li>Your dashboard opens at <strong>localhost:4311</strong>, which only works on your computer.</li>
+            <li>Look around. Jobs keep appearing for about 15 minutes.</li>
+            <li>Your agent says which job titles and places it assumed from your resume. Correct anything that's wrong.</li>
           </ol>
-          <p>Your agent keeps a copy of your resume in its folder on your computer. The company that makes your agent also processes it, so check that you're comfortable with its privacy settings.</p>
-          <p>Go to the next step when your dashboard is open.</p>
+          <p>Go to the next step when you want to apply to something.</p>
           <h3>Tell me how it went</h3>
           <div class="questions">
             <fieldset data-q="resume-asked">
@@ -160,7 +160,7 @@ ask me for a password.</pre><button class="button" id="copy-prompt" type="button
           <h2 id="basics-title" tabindex="-1">Step 3 of 4: Approve the basics</h2>
           <ol class="do">
             <li>Look at the one-page resume it makes. Ask for changes until every line is true.</li>
-            <li>Read its answers to common application questions, and correct any that are wrong.</li>
+            <li>Tell it whether you can work in this country, when you can start and what pay to put on forms.</li>
             <li>Your agent fills in applications and stops. You press submit, every time. Read the <a href="https://github.com/rockysahooart/job-search-kit/blob/main/SECURITY.md" target="_blank" rel="noopener">10 security guardrails</a>.</li>
           </ol>
           <p>Nothing is sent to an employer in this step. Go to the next one when you've approved your resume.</p>
@@ -210,7 +210,7 @@ ask me for a password.</pre><button class="button" id="copy-prompt" type="button
           <div class="questions">
             <fieldset data-q="reached">
               <legend>How far did you get?</legend>
-              <div class="choices"><label class="choice"><input type="radio" name="reached" value="I didn&#x27;t start"><span>I didn&#x27;t start</span></label><label class="choice"><input type="radio" name="reached" value="Step 1, getting started"><span>Step 1, getting started</span></label><label class="choice"><input type="radio" name="reached" value="Step 2, sharing my resume"><span>Step 2, sharing my resume</span></label><label class="choice"><input type="radio" name="reached" value="Step 3, approving the basics"><span>Step 3, approving the basics</span></label><label class="choice"><input type="radio" name="reached" value="Step 4, applying together"><span>Step 4, applying together</span></label><label class="choice"><input type="radio" name="reached" value="I finished setup"><span>I finished setup</span></label></div>
+              <div class="choices"><label class="choice"><input type="radio" name="reached" value="I didn&#x27;t start"><span>I didn&#x27;t start</span></label><label class="choice"><input type="radio" name="reached" value="Step 1, sharing my resume"><span>Step 1, sharing my resume</span></label><label class="choice"><input type="radio" name="reached" value="Step 2, seeing my dashboard"><span>Step 2, seeing my dashboard</span></label><label class="choice"><input type="radio" name="reached" value="Step 3, approving the basics"><span>Step 3, approving the basics</span></label><label class="choice"><input type="radio" name="reached" value="Step 4, applying together"><span>Step 4, applying together</span></label><label class="choice"><input type="radio" name="reached" value="I finished setup"><span>I finished setup</span></label></div>
             </fieldset>
             <fieldset data-q="time">
               <legend>About how long did it take?</legend>

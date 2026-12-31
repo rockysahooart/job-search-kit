@@ -180,6 +180,11 @@ def normalize(rec):
         out["role"] = rec["role"]
         out["role_v"] = "verified" if contains(source_text, rec["role"]) else "inferred"
         out["role_evidence"] = rec.get("role_evidence")
+    reply_to = re.search(r"[^\s<>\"]+@[^\s<>\"]+", rec.get("reply_to") or "")
+    if reply_to:
+        out["reply_to"] = reply_to.group(0).lower()
+    if rec.get("replies_refused") is True:
+        out["replies_refused"] = True
     for k in ("req_id", "interview", "assessment", "contact", "excerpt", "notes"):
         if rec.get(k):
             out[k] = rec[k]
@@ -236,6 +241,12 @@ def ingest(run, files):
         r = json.loads(out.strip())
         for k, v in r.items():
             total[k] = (total.get(k) or ([] if isinstance(v, list) else 0)) + v
+    # where a reply would go (docs/rejection-replies.md)
+    for r in recs:
+        if r.get("reply_to") or r.get("replies_refused"):
+            to = dollar(r["reply_to"]) if r.get("reply_to") else "null"
+            psql(f"""update career.gmail_messages set reply_to = {to}, replies_refused = {str(bool(r.get("replies_refused"))).lower()}
+                      where message_id = {dollar(r["message_id"])};""", role="app")
     return total
 
 

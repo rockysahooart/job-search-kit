@@ -20,6 +20,8 @@ Show the user the PDF. After they approve it in chat:
 python3 scripts/cw.py approve-resume base --note "<their words>"
 ```
 
+The layout is plain on purpose: one column, clear headings, contact details in the body and no graphics. Greenhouse says columns, tables, text boxes, graphics and details in a header or footer can stop its software from reading a resume correctly. If the user's own file has any of those, such as one made in Canva or Figma, tell them before they use it. This is about the file being read properly. Don't say software rejects resumes for their design.
+
 They may prefer their own design. Store that file instead:
 
 ```bash

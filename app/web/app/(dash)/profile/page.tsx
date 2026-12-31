@@ -55,7 +55,7 @@ type Experience = {
 };
 type Education = {
   id: string;
-  institution: string;
+  institution: string | null;
   degree: string;
   field: string | null;
   location: string | null;
@@ -67,7 +67,7 @@ type Education = {
 type Cert = {
   id: string;
   name: string;
-  issuer: string;
+  issuer: string | null;
   start_label: string | null;
   end_label: string | null;
   in_progress: boolean;
@@ -110,8 +110,8 @@ export default async function ProfilePage() {
       "experience",
       sql<Experience[]>`
         select id::text, kind, title, organization, client, location,
-               to_char(start_month, 'Mon YYYY') as start_label,
-               coalesce(to_char(end_month, 'Mon YYYY'), 'Present') as end_label,
+               to_char(start_month, case when 'start' = any(year_only) then 'YYYY' else 'Mon YYYY' end) as start_label,
+               coalesce(to_char(end_month, case when 'end' = any(year_only) then 'YYYY' else 'Mon YYYY' end), 'Present') as end_label,
                employment_type, description, bullets, source_ref, verification::text
           from career.profile_experience
          order by sort_order, start_month desc`,
@@ -120,15 +120,15 @@ export default async function ProfilePage() {
       "education",
       sql<Education[]>`
         select id::text, institution, degree, field, location,
-               to_char(start_month, 'Mon YYYY') as start_label, to_char(end_month, 'Mon YYYY') as end_label,
+               to_char(start_month, case when 'start' = any(year_only) then 'YYYY' else 'Mon YYYY' end) as start_label, to_char(end_month, case when 'end' = any(year_only) then 'YYYY' else 'Mon YYYY' end) as end_label,
                source_ref, verification::text
           from career.profile_education order by end_month desc nulls first`,
     ),
     safe(
       "certifications",
       sql<Cert[]>`
-        select id::text, name, issuer, to_char(start_month, 'Mon YYYY') as start_label,
-               to_char(end_month, 'Mon YYYY') as end_label, in_progress, source_ref, verification::text
+        select id::text, name, issuer, to_char(start_month, case when 'start' = any(year_only) then 'YYYY' else 'Mon YYYY' end) as start_label,
+               to_char(end_month, case when 'end' = any(year_only) then 'YYYY' else 'Mon YYYY' end) as end_label, in_progress, source_ref, verification::text
           from career.profile_certifications order by in_progress desc, end_month desc nulls first`,
     ),
     safe("skills", sql<Skill[]>`select key, category, items, source_ref from career.profile_skills order by category`),
@@ -249,15 +249,12 @@ export default async function ProfilePage() {
           ) : (
             edu.data.map((e) => (
               <div className="card" key={e.id}>
-                <h3>{e.institution}</h3>
-                <div>
-                  {e.degree}
-                  {e.field ? `, ${e.field}` : ""}
-                </div>
+                <h3>{e.institution ?? e.degree}</h3>
+                {(e.institution || e.field) && <div>{[e.institution && e.degree, e.field].filter(Boolean).join(", ")}</div>}
                 <div className="row muted small">
                   {(e.start_label || e.end_label) && (
                     <span>
-                      {e.start_label ?? "?"} – {e.end_label ?? "Present"}
+                      {e.start_label ? `${e.start_label} – ${e.end_label ?? "Present"}` : e.end_label}
                     </span>
                   )}
                   {e.location && <span>{e.location}</span>}
@@ -278,7 +275,7 @@ export default async function ProfilePage() {
               <div className="card" key={c.id}>
                 <h3>{c.name}</h3>
                 <div className="row muted small">
-                  <span>{c.issuer}</span>
+                  {c.issuer && <span>{c.issuer}</span>}
                   <span>
                     {c.in_progress
                       ? `In progress${c.start_label ? ` since ${c.start_label}` : ""}`

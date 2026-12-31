@@ -2,12 +2,12 @@
 <rect x="0.5" y="0.5" width="759" height="329" rx="12" fill="#ffffff" stroke="#d0d7de"/>
 <rect x="30" y="30" width="330" height="115" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
 <circle cx="68" cy="87.5" r="19" fill="#1f5fd6"/><text x="68" y="94" text-anchor="middle" font-size="18" font-weight="600" fill="#ffffff">1</text>
-<text x="104" y="72" font-size="20" font-weight="600" fill="#1f2328">Paste the prompt</text>
-<text x="104" y="98" font-size="17" fill="#474f58">Your agent gets your</text><text x="104" y="121" font-size="17" fill="#474f58">computer ready</text>
+<text x="104" y="72" font-size="20" font-weight="600" fill="#1f2328">Share your resume</text>
+<text x="104" y="98" font-size="17" fill="#474f58">Paste the prompt, attach</text><text x="104" y="121" font-size="17" fill="#474f58">it and say OK once</text>
 <rect x="400" y="30" width="330" height="115" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
 <circle cx="438" cy="87.5" r="19" fill="#1f5fd6"/><text x="438" y="94" text-anchor="middle" font-size="18" font-weight="600" fill="#ffffff">2</text>
-<text x="474" y="72" font-size="20" font-weight="600" fill="#1f2328">Share your resume</text>
-<text x="474" y="98" font-size="17" fill="#474f58">Say what you want, and</text><text x="474" y="121" font-size="17" fill="#474f58">it starts finding jobs</text>
+<text x="474" y="72" font-size="20" font-weight="600" fill="#1f2328">See your dashboard</text>
+<text x="474" y="98" font-size="17" fill="#474f58">It opens on your computer</text><text x="474" y="121" font-size="17" fill="#474f58">and starts finding jobs</text>
 <rect x="30" y="185" width="330" height="115" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
 <circle cx="68" cy="242.5" r="19" fill="#1f5fd6"/><text x="68" y="249" text-anchor="middle" font-size="18" font-weight="600" fill="#ffffff">3</text>
 <text x="104" y="227" font-size="20" font-weight="600" fill="#1f2328">Approve the basics</text>

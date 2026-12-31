@@ -64,7 +64,17 @@ def browser():
 
 
 def month(s):
+    if s and len(s) == 4:  # the resume gave only a year
+        return s
     return f"{MONTHS[int(s[5:7]) - 1]} {s[:4]}" if s else "Present"
+
+
+SHORT = {"it", "ui", "ux", "qa", "hr", "ai", "ml", "bi", "pr", "seo", "sre", "crm", "erp"}
+
+
+def headline(role):
+    """'IT support specialist' and 'it support specialist' both become 'IT Support Specialist'."""
+    return " ".join(w if w != w.lower() else w.upper() if w in SHORT else w[:1].upper() + w[1:] for w in role.split())
 
 
 def dates(r):
@@ -87,7 +97,7 @@ def resume_html(me, prof, spec):
     contact = " | ".join(x for x in [", ".join(v for v in (me.get("city"), me.get("region")) if v), me.get("phone"), me["email"]] if x)
     links = " | ".join(f'<a href="{e(u)}">{e(re.sub(r"^https?://(www[.])?", "", u).rstrip("/"))}</a>'
                        for u in (me.get("portfolio"), me.get("linkedin")) if u)
-    out = [f'<h1>{e(me["name"])}</h1><p class="sub">{e(spec.get("title") or me["role_noun"].title())}</p><p>{e(contact)}</p><p>{links}</p>']
+    out = [f'<h1>{e(me["name"])}</h1><p class="sub">{e(spec.get("title") or headline(me["role_noun"]))}</p><p>{e(contact)}</p><p>{links}</p>']
     summary = spec.get("summary", prof.get("summary"))
     if summary:
         out.append(f"<section><h2>Summary</h2><p>{e(summary)}</p></section>")
@@ -107,11 +117,11 @@ def resume_html(me, prof, spec):
             out.append(f"<section><h2>{head}</h2>{''.join(items)}</section>")
     if prof.get("education"):
         out.append("<section><h2>Education</h2>" + "".join(
-            f'<div class="item"><p class="row"><b>{e(r["institution"])}</b><span>{dates(r)}</span></p><p>{e(r["degree"])}</p></div>'
+            f'<div class="item"><p class="row"><b>{e(r.get("institution") or r["degree"])}</b><span>{dates(r)}</span></p>{"<p>" + e(r["degree"]) + "</p>" if r.get("institution") else ""}</div>'
             for r in prof["education"]) + "</section>")
     if prof.get("certifications"):
         out.append("<section><h2>Certifications</h2>" + "".join(
-            f'<p>{e(r["name"])}, {e(r["issuer"])}{" (in progress)" if r.get("in_progress") else ""}</p>' for r in prof["certifications"]) + "</section>")
+            f'<p>{e(", ".join(x for x in (r["name"], r.get("issuer")) if x))}{" (in progress)" if r.get("in_progress") else ""}</p>' for r in prof["certifications"]) + "</section>")
     skills = spec.get("skills") or prof.get("skills") or {}
     if skills:
         out.append("<section><h2>Skills</h2>" + "".join(f"<p><b>{e(k)}:</b> {e(', '.join(v))}</p>" for k, v in skills.items()) + "</section>")

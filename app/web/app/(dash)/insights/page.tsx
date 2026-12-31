@@ -6,6 +6,7 @@ import { DbError, Empty, PageHeader, Section } from "@/components/ui";
 import { getNextActions } from "@/lib/nextActions";
 import { LEVEL_LABEL, LEVEL_SQL, OPEN_ROLES, type Level } from "@/lib/roleSql";
 import { FeedbackThemes } from "../analytics/feedback";
+import { RejectionReplies } from "./replies";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Insights" };
@@ -192,6 +193,9 @@ export default async function InsightsPage() {
           </ul>
         )}
       </Section>
+
+      <div id="replies" />
+      <RejectionReplies />
 
       <div id="feedback" />
       <FeedbackThemes />
