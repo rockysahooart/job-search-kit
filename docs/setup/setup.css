@@ -85,6 +85,7 @@ fieldset:not(:has([value="Microsoft Copilot"]:checked)) .copilot { display: none
 #error { font-weight: 500; }
 #error:empty, #status:empty, #pdf-status:empty { display: none; }
 footer { margin-top: 4rem; }
+@media print { .help { display: none; } }
 
 @media (min-width: 48rem) {
   :root { --display: 3.75rem; --edge: 2.5rem; }

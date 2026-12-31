@@ -11,31 +11,21 @@ const show = () => {
 sent.addEventListener('input', show);
 show();
 
-// Copy the setup prompt.
-const copy = $('copy');
-const prompt = document.querySelector('.prompt pre');
-copy.hidden = false;
-copy.addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText(prompt.textContent);
-    $('copied').textContent = 'Copied. Paste it into your agent.';
-  } catch {
-    getSelection().selectAllChildren(prompt);
-    $('copied').textContent = 'Selected. Press Ctrl+C, or Command+C on a Mac.';
-  }
-});
-
-// Contents menu: mark the current chapter, and close after a choice.
-const menu = $('menu');
-const links = [...menu.querySelectorAll('nav a')];
-const chapters = links.map(a => document.querySelector(a.hash));
-menu.addEventListener('toggle', () => {
-  if (!menu.open) return;
-  const here = chapters.findLastIndex(c => c.getBoundingClientRect().top < innerHeight / 2);
-  links.forEach((a, i) => (i === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-});
-menu.addEventListener('click', e => { if (e.target.closest('nav a')) menu.open = false; });
-document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.open = false; });
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
-});
+// The bar at the top shows which part you are in.
+const nav = document.querySelector('.top nav');
+const links = [...nav.children];
+const parts = links.map(a => document.querySelector(a.hash));
+let current;
+const mark = () => {
+  const i = parts.findIndex(p => {
+    const r = p.getBoundingClientRect();
+    return r.top <= innerHeight / 2 && r.bottom > innerHeight / 2;
+  });
+  if (i === current) return;
+  current = i;
+  links.forEach((a, n) => (n === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  if (i >= 0) nav.scrollLeft = links[i].offsetLeft - nav.offsetLeft - (nav.clientWidth - links[i].offsetWidth) / 2;
+};
+addEventListener('scroll', mark, { passive: true });
+addEventListener('resize', mark);
+mark();
